@@ -1,0 +1,45 @@
+id: edge_allow_features_to_download_assets_from_the_asset_delivery_service
+title: Allow features to download assets from the Asset Delivery Service
+discussion: |-
+  This policy setting configures the Microsoft Edge Asset Delivery Service. The Edge Asset Delivery Service is a general pipeline used to deliver assets to Microsoft Edge Clients. These assets can be configuration files or Machine Learning models that power the features that use this service.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.35 (level 2)
+      macos_15:
+      - 1.35 (level 2)
+      macos_14:
+      - 1.35 (level 2)
+    controls_v8:
+    - '2.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('EdgeAssetDeliveryServiceEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - EdgeAssetDeliveryServiceEnabled: false

@@ -1,0 +1,63 @@
+id: firefox_extension_recommendations
+title: Extension Recommendations
+discussion: |-
+  This policy setting configures if Firefox can send recommendations on extensions based on user data as they navigate the web.
+
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.23.1 (level 1)
+      macos_15:
+      - 1.1.23.1 (level 1)
+      macos_14:
+      - 1.1.23.1 (level 1)
+    controls_v8:
+    - '9.4'
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - FFOX-00-000028
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('UserMessaging').objectForKey('ExtensionRecommendations').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - UserMessaging:
+      ExtensionRecommendations: false

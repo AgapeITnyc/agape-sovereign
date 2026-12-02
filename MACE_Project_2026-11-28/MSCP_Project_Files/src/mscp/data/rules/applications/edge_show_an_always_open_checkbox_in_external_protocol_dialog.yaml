@@ -1,0 +1,45 @@
+id: edge_show_an_always_open_checkbox_in_external_protocol_dialog
+title: Show an "Always open" checkbox in external protocol dialog
+discussion: |-
+  This policy setting controls if the user is prompted with an "Always open" check box when an external protocol prompt is shown.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.125 (level 2)
+      macos_15:
+      - 1.125 (level 2)
+      macos_14:
+      - 1.125 (level 2)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ExternalProtocolDialogShowAlwaysOpenCheckbox').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ExternalProtocolDialogShowAlwaysOpenCheckbox: false

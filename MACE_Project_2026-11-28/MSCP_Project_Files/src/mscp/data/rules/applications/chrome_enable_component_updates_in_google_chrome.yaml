@@ -1,0 +1,61 @@
+id: chrome_enable_component_updates_in_google_chrome
+title: Enable component updates in Google Chrome
+discussion: |-
+  Google Chrome's Component Updater updates several components of Google Chrome on a regular basis (applies only to Chrome browser components).
+
+  **NOTE:** Updates to any component that does not contain executable code, does not significantly alter the behavior of the browser, or is critical for its security will not be disabled (E.g. certificate revocation lists and Safe Browsing data is updated regardless of this setting). FYI `chrome://components` lists all components, but not if they are affected by this setting.
+
+  **NOTE:** Google provided the following list of **"some of the components"** controlled by this setting:
+
+  - Recovery component
+  - Pnacl
+  - Floc
+  - Optimization hints
+  - SSL error assistant
+  - CRL set
+  - Origin trials
+  - SW reporter
+  - PKI metadata
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.35 (level 1)
+      macos_15:
+      - 2.35 (level 1)
+      macos_14:
+      - 2.35 (level 1)
+    controls_v8:
+    - '7.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('ComponentUpdatesEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - ComponentUpdatesEnabled: true

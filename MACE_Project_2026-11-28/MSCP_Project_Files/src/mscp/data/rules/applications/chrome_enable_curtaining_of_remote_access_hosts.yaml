@@ -1,0 +1,50 @@
+id: chrome_enable_curtaining_of_remote_access_hosts
+title: Enable curtaining of remote access hosts
+discussion: |-
+  This setting allows someone physically present at the host machine to see what a user is doing while a remote connection is in progress.
+
+  If this setting is disabled, a host's physical input and output devices are enabled while a remote connection is in progress.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.13.7 (level 1)
+      macos_15:
+      - 2.13.7 (level 1)
+      macos_14:
+      - 2.13.7 (level 1)
+    controls_v8:
+    - '13.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('RemoteAccessHostRequireCurtain').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - RemoteAccessHostRequireCurtain: false

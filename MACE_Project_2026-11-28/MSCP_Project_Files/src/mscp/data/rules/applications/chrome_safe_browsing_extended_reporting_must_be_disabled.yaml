@@ -1,0 +1,49 @@
+id: chrome_safe_browsing_extended_reporting_must_be_disabled
+title: Safe Browsing Extended Reporting must be disabled.
+discussion: |-
+  Enables Google Chrome's Safe Browsing Extended Reporting and prevents users from changing this setting. Extended Reporting sends some system information and page content to Google servers to help detect dangerous apps and sites.
+  If the setting is set to "True", then reports will be created and sent whenever necessary (such as when a security interstitial is shown).
+  If the setting is set to "False", reports will never be sent.
+  If this policy is set to "True" or "False", the user will not be able to modify the setting.
+  If this policy is left unset, the user will be able to change the setting and decide whether to send reports or not.
+references:
+  nist:
+    800-53r5:
+    - SC-18
+  disa:
+    cci:
+    - CCI-001166
+    disa_stig:
+    - DTBC-0057
+    srg:
+    - SRG-APP-000206
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('SafeBrowsingExtendedReportingEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - SafeBrowsingExtendedReportingEnabled: false

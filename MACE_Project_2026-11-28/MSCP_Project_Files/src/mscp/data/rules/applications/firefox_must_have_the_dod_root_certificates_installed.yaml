@@ -1,0 +1,37 @@
+id: firefox_must_have_the_dod_root_certificates_installed
+title: Firefox must have the DOD root certificates installed.
+discussion: The DOD root certificates will ensure that the trust chain is established
+  for server certificates issued from the DOD Certificate Authority (CA).
+references:
+  nist:
+    800-53r5:
+    - IA-5
+  disa:
+    cci:
+    - CCI-000185
+    disa_stig:
+    - FFOX-00-000016
+    srg:
+    - SRG-APP-000175
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Certificates:
+      ImportEnterpriseRoots: true

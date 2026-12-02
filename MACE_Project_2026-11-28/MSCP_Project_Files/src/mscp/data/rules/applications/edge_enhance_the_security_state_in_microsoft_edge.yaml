@@ -1,0 +1,50 @@
+id: edge_enhance_the_security_state_in_microsoft_edge
+title: Enhance the security state in Microsoft Edge
+discussion: |-
+  This policy setting configures "enhance the security state" in Microsoft Edge. Enhanced security in Microsoft Edge helps safeguard against memory-related vulnerabilities by disabling just-in-time (JIT) JavaScript compilation and enabling additional operating system protections for the browser. These protections include Hardware-enforced Stack Protection and Arbitrary Code Guard (ACG).
+
+  Enhanced security provides two levels of browsing security: Balanced and Strict. Balanced mode is an adaptive mode that builds on a user’s behavior on a particular device. Strict mode applies added security protections for all the sites a user visits. Users may report some challenges accomplishing their usual tasks when in strict mode.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.115 (level 1)
+      macos_15:
+      - 1.115 (level 1)
+      macos_14:
+      - 1.115 (level 1)
+    controls_v8:
+    - '10.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('EnhanceSecurityMode').js
+          EOS
+        result:
+          string: '1'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - EnhanceSecurityMode: 1

@@ -1,0 +1,60 @@
+id: edge_disable_synchronization_of_data_using_microsoft_sync_services
+title: Disable synchronization of data using Microsoft sync services
+discussion: |-
+  This policy setting controls whether data synchronization with Microsoft sync services is allowed as well as whether the sync consent prompt appears to users. Examples of synced data include, but are not limited to, history and favorites.
+
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.85 (level 1)
+      macos_15:
+      - 1.85 (level 1)
+      macos_14:
+      - 1.85 (level 1)
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000010
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: low
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: low
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: low
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('SyncDisabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - SyncDisabled: true

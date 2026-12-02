@@ -1,0 +1,49 @@
+id: edge_enable_microsoft_defender_smartscreen_dns_requests
+title: Enable Microsoft Defender SmartScreen DNS requests
+discussion: |-
+  This policy setting configures DNS requests made by Microsoft Defender SmartScreen.
+
+  **Note:** This policy is available only on Windows instances that are joined to a Microsoft Active Directory domain, Windows 10 Pro or Enterprise instances that are enrolled for device management, or macOS instances that are that are managed via MDM or joined to a domain via MCX.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.31.3 (level 1)
+      macos_15:
+      - 1.31.3 (level 1)
+      macos_14:
+      - 1.31.3 (level 1)
+    controls_v8:
+    - '10.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('SmartScreenDnsRequestsEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - SmartScreenDnsRequestsEnabled: true

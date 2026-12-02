@@ -1,0 +1,50 @@
+id: edge_extensions_installation_must_be_blocklisted_by_default
+title: Extensions installation must be blocklisted by default.
+discussion: |-
+  List specific extensions that users cannot install in Microsoft Edge. When this policy is deployed, any extensions on this list that were previously installed will be disabled, and the user will not be able to enable them. If an item is removed from the list of blocked extensions, the extension is automatically reenabled anywhere it was previously installed.
+
+  Use "*" to block all extensions that are not explicitly listed in the allow list.
+
+  If this policy is not configured, users can install any extension in Microsoft Edge.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000041
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ExtensionInstallBlocklist').js
+          EOS
+        result:
+          string: '*'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ExtensionInstallBlocklist:
+    - '*'

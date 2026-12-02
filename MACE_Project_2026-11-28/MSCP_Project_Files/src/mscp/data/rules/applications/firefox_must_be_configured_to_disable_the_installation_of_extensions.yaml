@@ -1,0 +1,48 @@
+id: firefox_must_be_configured_to_disable_the_installation_of_extensions
+title: Firefox must be configured to disable the installation of extensions.
+discussion: |-
+  A browser extension is a program that has been installed into the browser to add functionality. Where a plug-in interacts only with a web page and usually a third-party external application (e.g., Flash, Adobe Reader), an extension interacts with the browser program itself. Extensions are not embedded in web pages and must be downloaded and installed in order to work. Extensions allow browsers to avoid restrictions that apply to web pages.
+
+  For example, an extension can be written to combine data from multiple domains and present it when a certain page is accessed, which can be considered cross-site scripting. If a browser is configured to allow unrestricted use of extensions, plug-ins can be loaded and installed from malicious sources and used on the browser.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - FFOX-00-000013
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('InstallAddonsPermission').objectForKey('Default').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - InstallAddonsPermission:
+      Default: false
+      Locked: true

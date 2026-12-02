@@ -1,0 +1,63 @@
+id: chrome_default_cookies_setting
+title: Default cookies setting
+discussion: |-
+  When leaving the setting _RestoreOnStartup _unset results in the use of _DefaultCookiesSetting _for all sites, if it's set. If _DefaultCookiesSetting _is not set, the user's personal setting applies.
+
+  - `Disabled` (0, user's personal setting applies)
+  - `Allow all sites to set local data` (1)
+  - `Do not allow any site to set local data` (2)
+  - `Keep cookies for the duration of the session` (4)
+
+  **NOTE:** If the _RestoreOnStartup_ setting is set to restore URLs from previous sessions this setting will not be respected and cookies will be stored permanently for those sites. An example of those URLs are SSO or intranet sites.
+references:
+  nist:
+    800-53r5:
+    - AU-10
+  cis:
+    benchmark:
+      macos_26:
+      - 2.2.4 (level 2)
+      macos_15:
+      - 2.2.4 (level 2)
+      macos_14:
+      - 2.2.4 (level 2)
+  disa:
+    cci:
+    - CCI-000166
+    disa_stig:
+    - DTBC-0045
+    srg:
+    - SRG-APP-000080
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('DefaultCookiesSetting').js
+          EOS
+        result:
+          string: '4'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - DefaultCookiesSetting: 4

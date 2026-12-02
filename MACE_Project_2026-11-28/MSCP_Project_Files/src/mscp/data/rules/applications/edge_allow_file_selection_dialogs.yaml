@@ -1,0 +1,45 @@
+id: edge_allow_file_selection_dialogs
+title: Allow file selection dialogs
+discussion: |-
+  This policy setting allows access to local files by allowing file selection dialogs in Microsoft Edge.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.36 (level 2)
+      macos_15:
+      - 1.36 (level 2)
+      macos_14:
+      - 1.36 (level 2)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('AllowFileSelectionDialogs').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - AllowFileSelectionDialogs: false

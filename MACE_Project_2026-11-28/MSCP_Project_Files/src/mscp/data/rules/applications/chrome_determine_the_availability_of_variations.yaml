@@ -1,0 +1,54 @@
+id: chrome_determine_the_availability_of_variations
+title: Determine the availability of variations
+discussion: |-
+  Configuring this setting allows specifying which variations are allowed to be applied in Google Chrome.
+  Variations provide a means for Google to offer modifications to Google Chrome without shipping a new version of the browser by selectively enabling or disabling already existing features.
+
+  - `Enable all variations` (0): Allows all variations to be applied to the browser (Default value).
+  - `Enable variations concerning critical fixes only` (1): Allows only variations considered critical security or stability fixes to be applied to Google Chrome.
+  - `Disable all variations` (2): Prevent all variations from being applied to the browser. Please note that this mode can potentially prevent the Google Chrome developers from providing critical security fixes in a timely manner and is thus not recommended.
+
+  **NOTE:** Google strongly believes there is no added security benefit for turning this to critical fixes as leaving it on increases the stability of the browser. Disabling variations can also prevent getting critical security updates in a timely manner.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.32 (level 1)
+      macos_15:
+      - 2.32 (level 1)
+      macos_14:
+      - 2.32 (level 1)
+    controls_v8:
+    - '7.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('ChromeVariations').js
+          EOS
+        result:
+          string: '0'
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - ChromeVariations: 0

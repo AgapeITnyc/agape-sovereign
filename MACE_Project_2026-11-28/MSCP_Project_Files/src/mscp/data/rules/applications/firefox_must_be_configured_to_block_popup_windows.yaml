@@ -1,0 +1,48 @@
+id: firefox_must_be_configured_to_block_popup_windows
+title: Firefox must be configured to block pop-up windows.
+discussion: Pop-up windows may be used to launch an attack within a new browser window
+  with altered settings. This setting blocks pop-up windows created while the page
+  is loading.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - FFOX-00-000009
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('PopupBlocking').objectForKey('Default').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - PopupBlocking:
+      Allow: []
+      Default: true
+      Locked: true

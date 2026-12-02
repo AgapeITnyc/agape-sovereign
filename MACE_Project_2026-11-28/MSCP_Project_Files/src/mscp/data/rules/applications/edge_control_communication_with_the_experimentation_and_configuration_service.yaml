@@ -1,0 +1,48 @@
+id: edge_control_communication_with_the_experimentation_and_configuration_service
+title: Control communication with the Experimentation and Configuration Service
+discussion: |-
+  This policy setting controls whether Microsoft Edge uses the Experimentation and Configuration Service to deploy the Experimentation and Configuration payload which consists of a list of early in development features that Microsoft is enabling for testing and feedback.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.78 (level 1)
+      macos_15:
+      - 1.78 (level 1)
+      macos_14:
+      - 1.78 (level 1)
+    controls_v8:
+    - '2.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ExperimentationAndConfigurationServiceControl').js
+          EOS
+        result:
+          string: '0'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ExperimentationAndConfigurationServiceControl: 0

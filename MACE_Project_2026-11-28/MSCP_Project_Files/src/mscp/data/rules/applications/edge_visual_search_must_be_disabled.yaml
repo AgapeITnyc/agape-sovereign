@@ -1,0 +1,49 @@
+id: edge_visual_search_must_be_disabled
+title: Visual Search must be disabled.
+discussion: |-
+  Visual Search allows for quick exploration of more related content about entities in an image.
+
+  If this policy is enabled or not configured, Visual Search will be enabled via image hover, context menu, and search in Sidebar.
+
+  If this policy is disabled, Visual Search will be disabled and more information about images will not be available via hover, context menu, and search in Sidebar.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000065
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('VisualSearchEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - VisualSearchEnabled: false

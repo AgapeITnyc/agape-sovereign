@@ -1,0 +1,61 @@
+id: chrome_disable_saving_browser_history
+title: Disable saving browser history
+discussion: |-
+  Google Chrome is configured to save the browser history.
+
+  **NOTE:** This setting will preserve browsing history that could contain a user's personal browsing history. Please make sure that this setting is in compliance with organizational policies.
+references:
+  nist:
+    800-53r5:
+    - SC-28
+  cis:
+    benchmark:
+      macos_26:
+      - 2.74 (level 1)
+      macos_15:
+      - 2.74 (level 1)
+      macos_14:
+      - 2.74 (level 1)
+  disa:
+    cci:
+    - CCI-001199
+    disa_stig:
+    - DTBC-0039
+    srg:
+    - SRG-APP-000231
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('SavingBrowserHistoryDisabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - SavingBrowserHistoryDisabled: false

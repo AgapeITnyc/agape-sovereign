@@ -1,0 +1,45 @@
+id: edge_enable_drop_feature_in_microsoft_edge
+title: Enable Drop feature in Microsoft Edge
+discussion: |-
+  This policy setting configures the drop feature in Microsoft Edge. The drop feature lets users send messages or files to themselves.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.96 (level 2)
+      macos_15:
+      - 1.96 (level 2)
+      macos_14:
+      - 1.96 (level 2)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('EdgeEdropenabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - EdgeEdropenabled: false

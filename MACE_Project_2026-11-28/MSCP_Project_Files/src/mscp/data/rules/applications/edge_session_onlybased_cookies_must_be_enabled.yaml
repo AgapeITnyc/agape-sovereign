@@ -1,0 +1,47 @@
+id: edge_session_onlybased_cookies_must_be_enabled
+title: Session only-based cookies must be enabled.
+discussion: |-
+  Cookies must only be allowed per session and only for approved URLs as permanently stored cookies can be used for malicious intent.
+
+  Approved URLs may be allowlisted via the "CookiesAllowedForUrls" or "SaveCookiesOnExit" policy settings, but these are not requirements.
+references:
+  nist:
+    800-53r5:
+    - AU-10
+  disa:
+    cci:
+    - CCI-000166
+    disa_stig:
+    - EDGE-00-000067
+    srg:
+    - SRG-APP-000080
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DefaultCookiesSetting').js
+          EOS
+        result:
+          string: '4'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DefaultCookiesSetting: 4

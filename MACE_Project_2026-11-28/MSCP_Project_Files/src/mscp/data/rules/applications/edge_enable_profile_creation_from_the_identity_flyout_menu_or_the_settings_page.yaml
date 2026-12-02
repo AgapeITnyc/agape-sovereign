@@ -1,0 +1,48 @@
+id: edge_enable_profile_creation_from_the_identity_flyout_menu_or_the_settings_page
+title: Enable profile creation from the Identity flyout menu or the Settings page
+discussion: |-
+  This policy setting controls whether users can create new profiles in Microsoft Edge.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.100 (level 1)
+      macos_15:
+      - 1.100 (level 1)
+      macos_14:
+      - 1.100 (level 1)
+    controls_v8:
+    - '5.1'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('BrowserAddProfileEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - BrowserAddProfileEnabled: false

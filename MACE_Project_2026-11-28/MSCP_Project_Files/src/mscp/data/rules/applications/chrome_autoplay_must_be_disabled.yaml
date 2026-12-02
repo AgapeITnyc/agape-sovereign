@@ -1,0 +1,47 @@
+id: chrome_autoplay_must_be_disabled
+title: Autoplay must be disabled.
+discussion: |-
+  This allows a user to control if videos can play automatically with audio content (without user consent) in Google Chrome.
+
+  If the policy is set to "True", Google Chrome is allowed to autoplay media. If the policy is set to "False", Google Chrome is not allowed to autoplay media. The "AutoplayAllowlist" policy can be used to override this for certain URL patterns. By default, Google Chrome is not allowed to autoplay media. The "AutoplayAllowlist" policy can be used to override this for certain URL patterns.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - DTBC-0064
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('AutoplayAllowed').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - AutoplayAllowed: false

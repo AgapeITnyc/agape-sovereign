@@ -1,0 +1,49 @@
+id: edge_the_collections_feature_must_be_disabled
+title: The collections feature must be disabled.
+discussion: |-
+  This setting allows users to access the Collections feature, where they can collect, organize, share, and export content more efficiently and with Office integration.
+
+  If this policy is enabled or not configured, users can access and use the Collections feature in Microsoft Edge.
+
+  If this policy is disabled, users cannot access and use Collections in Microsoft Edge.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000058
+    srg:
+    - SRG-APP-000153
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('EdgeCollectionsEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - EdgeCollectionsEnabled: false

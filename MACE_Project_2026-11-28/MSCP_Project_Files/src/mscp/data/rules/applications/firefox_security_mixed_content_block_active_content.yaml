@@ -1,0 +1,50 @@
+id: firefox_security_mixed_content_block_active_content
+title: security.mixed_content.block_active_content
+discussion: |-
+  This policy setting configures the ability to view HTTP content such as JavaScript, CSS, objects, and xhr requests.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.18.10 (level 1)
+      macos_15:
+      - 1.1.18.10 (level 1)
+      macos_14:
+      - 1.1.18.10 (level 1)
+    controls_v8:
+    - '9.6'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('Preferences').objectForKey('security.mixed_content.block_active_content').objectForKey('Value').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Preferences:
+      security.mixed_content.block_active_content:
+        Value: true
+        Status: locked

@@ -1,0 +1,49 @@
+id: edge_show_microsoft_rewards_experiences
+title: Show Microsoft Rewards experiences
+discussion: |-
+  This policy setting controls whether the Microsoft Reward experience is available to users and if notifications are received. The Microsoft Rewards experience is a free program that allows the user to earn points when searching on Bing.com. With these points, the users can buy merchandise from the Microsoft Store online and in Windows 10.
+
+  **Note:** The Bing Rewards experience was merged with the Microsoft Reward experience in 2016.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.126 (level 1)
+      macos_15:
+      - 1.126 (level 1)
+      macos_14:
+      - 1.126 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ShowMicrosoftRewards').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ShowMicrosoftRewards: false

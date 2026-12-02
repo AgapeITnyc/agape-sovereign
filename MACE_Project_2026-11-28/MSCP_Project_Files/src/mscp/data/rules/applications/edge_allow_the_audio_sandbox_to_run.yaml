@@ -1,0 +1,49 @@
+id: edge_allow_the_audio_sandbox_to_run
+title: Allow the audio sandbox to run
+discussion: |-
+  This policy setting controls whether audio processes in Microsoft Edge run in a sandbox.
+
+  **Note:** Security software setups within your environment might interfere with the sandbox.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.52 (level 1)
+      macos_15:
+      - 1.52 (level 1)
+      macos_14:
+      - 1.52 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('AudioSandboxEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - AudioSandboxEnabled: true

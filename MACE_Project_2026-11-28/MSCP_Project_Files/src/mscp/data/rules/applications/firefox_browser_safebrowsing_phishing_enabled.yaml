@@ -1,0 +1,50 @@
+id: firefox_browser_safebrowsing_phishing_enabled
+title: browser.safebrowsing.phishing.enabled
+discussion: |-
+  This policy setting configures the use of alerts to users if they are visiting a known malicious phishing website.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.18.2 (level 1)
+      macos_15:
+      - 1.1.18.2 (level 1)
+      macos_14:
+      - 1.1.18.2 (level 1)
+    controls_v8:
+    - '10.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('Preferences').objectForKey('browser.safebrowsing.phishing.enabled').objectForKey('Value').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Preferences:
+      browser.safebrowsing.phishing.enabled:
+        Value: true
+        Status: locked

@@ -1,0 +1,36 @@
+id: chrome_origins_or_hostname_patterns_for_which_restrictions_on_insecure_origins_should_not_apply
+title: Origins or hostname patterns for which restrictions on insecure origins should not apply
+discussion: |-
+  Google Chrome can use a list of origins (URLs) or hostname patterns (such as "*.example.com") for which security restrictions on insecure origins will not apply and are prevented from being labeled as "Not Secure" in the omnibox.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.62 (level 1)
+      macos_15:
+      - 2.62 (level 1)
+      macos_14:
+      - 2.62 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - OverrideSecurityRestrictionsOnInsecureOrigin: []

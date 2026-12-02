@@ -1,0 +1,47 @@
+id: chrome_urls_must_be_allowlisted_for_autoplay_use
+title: URLs must be allowlisted for Autoplay use.
+discussion: Controls the allowlist of URL patterns that autoplay will always be enabled
+  on. If the "AutoplayAllowed" policy is set to "True" then this policy will have
+  no effect. If the "AutoplayAllowed" policy is set to "False", then any URL patterns
+  set in this policy will still be allowed to play.
+references:
+  nist:
+    800-53r5:
+    - SC-18
+  disa:
+    cci:
+    - CCI-001170
+    disa_stig:
+    - DTBC-0065
+    srg:
+    - SRG-APP-000210
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('AutoplayAllowlist').js
+          EOS
+        result:
+          string: ''
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - AutoplayAllowlist: []

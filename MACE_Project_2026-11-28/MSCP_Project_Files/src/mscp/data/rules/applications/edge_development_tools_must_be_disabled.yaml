@@ -1,0 +1,51 @@
+id: edge_development_tools_must_be_disabled
+title: Edge development tools must be disabled.
+discussion: While the risk associated with browser development tools is more related
+  to the proper design of a web application, a risk vector remains within the browser.
+  The developer tools allow end users and application developers to view and edit
+  all types of web application-related data via the browser. Page elements, source
+  code, javascript, API calls, application data, etc., may all be viewed and potentially
+  manipulated. Manipulation could be useful for troubleshooting legitimate issues,
+  and this may be performed in a development environment. Manipulation could also
+  be malicious and must be addressed.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000034
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: low
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: low
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: low
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DeveloperToolsAvailability').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DeveloperToolsAvailability: 2

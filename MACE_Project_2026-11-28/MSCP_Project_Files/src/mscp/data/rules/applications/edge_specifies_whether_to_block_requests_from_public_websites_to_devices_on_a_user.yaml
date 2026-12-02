@@ -1,0 +1,48 @@
+id: edge_specifies_whether_to_block_requests_from_public_websites_to_devices_on_a_user
+title: Specifies whether to block requests from public websites to devices on a user
+discussion: |-
+  This policy setting configures whether Microsoft Edge will prevent websites from making requests to local network devices without explicit user permission.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.20.1 (level 1)
+      macos_15:
+      - 1.20.1 (level 1)
+      macos_14:
+      - 1.20.1 (level 1)
+    controls_v8:
+    - '9.3'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('localnetworkaccessRestrictionsEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - localnetworkaccessRestrictionsEnabled: true

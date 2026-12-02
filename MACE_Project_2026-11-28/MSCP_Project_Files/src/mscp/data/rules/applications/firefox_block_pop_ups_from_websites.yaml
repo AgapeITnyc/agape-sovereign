@@ -1,0 +1,48 @@
+id: firefox_block_pop_ups_from_websites
+title: Block pop-ups from websites
+discussion: |-
+  This policy setting configures the Firefox pop-up blocker.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.17.1 (level 1)
+      macos_15:
+      - 1.1.17.1 (level 1)
+      macos_14:
+      - 1.1.17.1 (level 1)
+    controls_v8:
+    - '10.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('PopupBlocking').objectForKey('Default').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - PopupBlocking:
+      Default: true

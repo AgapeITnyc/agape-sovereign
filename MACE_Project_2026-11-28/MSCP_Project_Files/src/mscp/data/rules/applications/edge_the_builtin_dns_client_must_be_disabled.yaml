@@ -1,0 +1,52 @@
+id: edge_the_builtin_dns_client_must_be_disabled
+title: The built-in DNS client must be disabled.
+discussion: |-
+  This setting controls whether to use the built-in DNS client.
+
+  This does not affect which DNS servers are used; it only controls the software stack that is used to communicate with them. For example, if the operating system is configured to use an enterprise DNS server, that same server would be used by the built-in DNS client. However, it is however possible that the built-in DNS client will address servers in different ways by using more modern DNS-related protocols such as DNS-over-TLS.
+
+  If this policy is enabled, the built-in DNS client is used if it is available.
+
+  If this policy is disabled, the client is never used.
+references:
+  nist:
+    800-53r5:
+    - IA-2
+  disa:
+    cci:
+    - CCI-001941
+    - CCI-001942
+    disa_stig:
+    - EDGE-00-000062
+    srg:
+    - SRG-APP-000157
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('BuiltInDnsClientEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - BuiltInDnsClientEnabled: false

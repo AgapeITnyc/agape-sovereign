@@ -1,0 +1,49 @@
+id: edge_shopping_in_microsoft_edge_enabled
+title: Shopping in Microsoft Edge Enabled
+discussion: |-
+  This policy setting allows users to compare the prices of products, get coupons or rebates from the website, auto-apply coupons, and check out faster using autofill data. Coupons for the current retailer and prices from other retailers will be fetched from a server.
+
+  **Note:** Starting in Microsoft Edge version 90.0.818.56, the behavior of the messaging letting users know that there is a coupon, rebate, price comparison or price history available on shopping domains is also done through a horizontal banner below the address bar.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.124 (level 1)
+      macos_15:
+      - 1.124 (level 1)
+      macos_14:
+      - 1.124 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('EdgeShoppingAssistantEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - EdgeShoppingAssistantEnabled: false

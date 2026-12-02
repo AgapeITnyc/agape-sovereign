@@ -1,0 +1,48 @@
+id: firefox_autoplay_must_be_disabled
+title: Firefox autoplay must be disabled.
+discussion: Autoplay allows the user to control whether videos can play automatically
+  (without user consent) with audio content. The user must be able to select content
+  that is run within the browser window.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - FFOX-00-000021
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: low
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: low
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: low
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('Permissions').objectForKey('Autoplay').objectForKey('Default').js
+          EOS
+        result:
+          string: block-audio-video
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Permissions:
+      Autoplay:
+        Default: block-audio-video
+        Locked: true

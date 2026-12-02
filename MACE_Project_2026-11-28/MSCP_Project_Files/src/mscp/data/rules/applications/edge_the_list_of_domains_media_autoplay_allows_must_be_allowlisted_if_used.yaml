@@ -1,0 +1,49 @@
+id: edge_the_list_of_domains_media_autoplay_allows_must_be_allowlisted_if_used
+title: The list of domains media autoplay allows must be allowlisted if used.
+discussion: |-
+  Define a list of sites, based on URL patterns, that are allowed to autoplay media.
+
+  If this policy is not configured, the global default value from the AutoplayAllowed policy (if set) or the user's personal configuration is used for all sites.
+
+  EDGE-00-000024 disables the AutoplayAllowed policy.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000064
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: low
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: low
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: low
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('AutoplayAllowlist').js
+          EOS
+        result:
+          string: ''
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - AutoplayAllowlist: []

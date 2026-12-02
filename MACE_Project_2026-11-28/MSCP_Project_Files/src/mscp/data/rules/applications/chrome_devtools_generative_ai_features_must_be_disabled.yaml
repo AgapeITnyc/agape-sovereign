@@ -1,0 +1,51 @@
+id: chrome_devtools_generative_ai_features_must_be_disabled
+title: DevTools Generative AI features must be disabled.
+discussion: |-
+  These features in Google Chrome's DevTools employ generative AI models to provide additional debugging information. To use these features, Google Chrome collects data such as error messages, stack traces, code snippets, and network requests and sends them to a server owned by Google, which runs a generative AI model. Response body or authentication and cookie headers in network requests are not included in the data sent to the server.
+
+  0 = Allow the feature to be used, while allowing Google to use relevant data to improve its AI models. Relevant data may include prompts, inputs, outputs, source materials, and written feedback, depending on the feature. It may also be reviewed by humans to improve AI models. 0 is the default value, except when noted below.
+
+  1 = Allow the feature to be used, but does not allow Google to improve models using users' content (including prompts, inputs, outputs, source materials, and written feedback). 1 is the default value for Enterprise users managed by Google Admin console and for Education accounts managed by Google Workspace.
+
+  2 = Do not allow the feature.
+references:
+  nist:
+    800-53r5:
+    - AU-12
+  disa:
+    cci:
+    - CCI-000169
+    disa_stig:
+    - DTBC-0076
+    srg:
+    - SRG-APP-000089
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('DevToolsGenAiSettings').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - DevToolsGenAiSettings: 2

@@ -1,0 +1,33 @@
+id: chrome_the_version_of_google_chrome_running_on_the_system_must_be_a_supported_version
+title: The version of Google Chrome running on the system must be a supported version.
+discussion: Google Chrome is being continually updated by the vendor in order to address
+  identified security vulnerabilities. Running an older version of the browser can
+  introduce security vulnerabilities to the system.
+references:
+  nist:
+    800-53r5:
+    - SI-2
+  disa:
+    cci:
+    - CCI-002605
+    disa_stig:
+    - DTBC-0050
+    srg:
+    - SRG-APP-000456
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    introduced: ''
+tags:
+- chrome

@@ -1,0 +1,45 @@
+id: firefox_must_be_configured_to_not_automatically_execute_or_download_mime_types_that_are_not_authorized_for_autodownload
+title: Firefox must be configured to not automatically execute or download MIME types
+  that are not authorized for auto-download.
+discussion: Some files can be downloaded or execute without user interaction. This
+  setting ensures these files are not downloaded and executed.
+references:
+  nist:
+    800-53r5: []
+  disa:
+    cci:
+    - CCI-001242
+    disa_stig:
+    - FFOX-00-000006
+    srg:
+    - SRG-APP-000278
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('Preferences').objectForKey('browser.download.useDownloadDir').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Preferences:
+      browser.download.useDownloadDir: false

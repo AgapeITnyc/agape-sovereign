@@ -1,0 +1,39 @@
+id: edge_configure_the_list_of_names_that_will_bypass_the_hsts_policy_check
+title: Configure the list of names that will bypass the HSTS policy check
+discussion: |-
+  This policy setting allows a list of names to be specified that will be exempt from HTTP Strict Transport Security (HSTS) policy checks then potentially upgraded from http:// to https://.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.74 (level 1)
+      macos_15:
+      - 1.74 (level 1)
+      macos_14:
+      - 1.74 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - HSTSPolicyBypassList: []

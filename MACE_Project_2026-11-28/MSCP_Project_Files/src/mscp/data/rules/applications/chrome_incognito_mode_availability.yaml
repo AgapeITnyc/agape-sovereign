@@ -1,0 +1,64 @@
+id: chrome_incognito_mode_availability
+title: Incognito mode availability
+discussion: |-
+  Specifies whether the user may open pages in Incognito mode in Google Chrome. The possible values are:
+
+  - `Incognito mode available` (0 - Same as `Disabled`))
+  - `Incognito mode disabled` (1)
+  - `Incognito mode forced` (2)
+
+references:
+  nist:
+    800-53r5:
+    - AU-10
+  cis:
+    benchmark:
+      macos_26:
+      - 2.58 (level 1)
+      macos_15:
+      - 2.58 (level 1)
+      macos_14:
+      - 2.58 (level 1)
+  disa:
+    cci:
+    - CCI-000166
+    disa_stig:
+    - DTBC-0030
+    srg:
+    - SRG-APP-000080
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('IncognitoModeAvailability').js
+          EOS
+        result:
+          string: '1'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - IncognitoModeAvailability: 1

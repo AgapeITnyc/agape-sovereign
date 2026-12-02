@@ -1,0 +1,48 @@
+id: edge_suppress_the_unsupported_os_warning
+title: Suppress the unsupported OS warning
+discussion: |-
+  This policy setting suppresses the warning that appears when Microsoft Edge is running on a computer or operating system that is no longer supported. If this policy is disabled or unset, the warnings will appear on such unsupported computers or operating systems.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.133 (level 1)
+      macos_15:
+      - 1.133 (level 1)
+      macos_14:
+      - 1.133 (level 1)
+    controls_v8:
+    - '2.2'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('SuppressUnsupportedOSWarning').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - SuppressUnsupportedOSWarning: false

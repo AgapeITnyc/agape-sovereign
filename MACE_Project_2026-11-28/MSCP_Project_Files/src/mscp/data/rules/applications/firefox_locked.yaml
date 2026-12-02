@@ -1,0 +1,45 @@
+id: firefox_locked
+title: Locked
+discussion: |-
+  This policy setting allows for the deletion of user data upon closing the browser.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.5.5 (level 1)
+      macos_15:
+      - 1.1.5.5 (level 1)
+      macos_14:
+      - 1.1.5.5 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('SanitizeOnShutdown').objectForKey('Locked').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - SanitizeOnShutdown:
+      Locked: true

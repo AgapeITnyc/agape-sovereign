@@ -1,0 +1,47 @@
+id: firefox_offer_to_save_logins
+title: Offer to save logins
+discussion: |-
+  Firefox allows for credentials to be stored in its credential store for certain websites.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.41 (level 1)
+      macos_15:
+      - 1.1.41 (level 1)
+      macos_14:
+      - 1.1.41 (level 1)
+    controls_v8:
+    - '3.1'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('OfferToSaveLogins').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - OfferToSaveLogins: false

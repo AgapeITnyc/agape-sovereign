@@ -1,0 +1,49 @@
+id: edge_importing_of_browsing_history_must_be_disabled
+title: Importing of browsing history must be disabled.
+discussion: |-
+  Allows users to import their browsing history from another browser into Microsoft Edge.
+
+  If this policy is enabled, the Browsing history check box is automatically selected in the Import browser data dialog box.
+
+  If this policy is disabled, browsing history data is not imported at first run, and users cannot import this data manually.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000017
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ImportHistory').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ImportHistory: false

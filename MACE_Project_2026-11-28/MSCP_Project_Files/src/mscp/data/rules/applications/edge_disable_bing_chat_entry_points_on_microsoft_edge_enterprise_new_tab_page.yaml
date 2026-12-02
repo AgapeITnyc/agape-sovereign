@@ -1,0 +1,48 @@
+id: edge_disable_bing_chat_entry_points_on_microsoft_edge_enterprise_new_tab_page
+title: Disable Bing chat entry-points on Microsoft Edge Enterprise new tab page
+discussion: |-
+  By default, there are two Bing Chat entry-points on the new tab page. One is inside the new tab page search box, and one is in the Bing Autosuggest drawer on-click.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.32.1 (level 1)
+      macos_15:
+      - 1.32.1 (level 1)
+      macos_14:
+      - 1.32.1 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('NewTabPageBingChatEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - NewTabPageBingChatEnabled: false

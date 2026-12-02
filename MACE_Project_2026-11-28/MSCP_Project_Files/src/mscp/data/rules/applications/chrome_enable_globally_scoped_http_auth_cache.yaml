@@ -1,0 +1,46 @@
+id: chrome_enable_globally_scoped_http_auth_cache
+title: Enable globally scoped HTTP auth cache
+discussion: |-
+  This setting controls whether HTTP auth credentials may be automatically used in the context of another web site visited in Google Chrome.
+
+  **NOTE:** This setting is intended to give enterprises depending on the legacy behavior a chance to update their login procedures and will be removed in the future.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.49 (level 1)
+      macos_15:
+      - 2.49 (level 1)
+      macos_14:
+      - 2.49 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('GloballyScopeHTTPAuthCacheEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - GloballyScopeHTTPAuthCacheEnabled: false

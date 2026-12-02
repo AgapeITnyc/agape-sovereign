@@ -1,0 +1,69 @@
+id: firefox_extension_update
+title: Extension Update
+discussion: |-
+  This policy setting configures Firefox to automatically download and install extension updates as they are made available.
+
+  The value for this setting varies by compliance framework; refer to the `odv` section for framework-specific values.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.10.1 (level 1)
+      macos_15:
+      - 1.1.10.1 (level 1)
+      macos_14:
+      - 1.1.10.1 (level 1)
+    controls_v8:
+    - '7.4'
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - FFOX-00-000005
+    srg:
+    - SRG-APP-000141
+odv:
+  hint: "Automatically update extensions: true = enabled, false = disabled"
+  recommended: true
+  cis_lvl1: true
+  cis_lvl2: true
+  firefox_stig: false
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('ExtensionUpdate').js
+          EOS
+        result:
+          string: '$ODV'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - ExtensionUpdate: $ODV

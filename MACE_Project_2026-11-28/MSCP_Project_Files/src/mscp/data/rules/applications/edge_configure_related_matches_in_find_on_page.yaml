@@ -1,0 +1,51 @@
+id: edge_configure_related_matches_in_find_on_page
+title: Configure Related Matches in Find on Page
+discussion: |-
+  This policy setting specifies how the user receives Related Matches in Find on Page, which provides spellcheck, synonyms, and Q&A results in Microsoft Edge.
+
+  The recommended setting for this policy is: `Disabled`.
+
+  **Note:** Disabling this setting still allows users to receive related matches in Find on Page on _limited sites_. The results are processed on the user´s device instead of a cloud service.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.72 (level 1)
+      macos_15:
+      - 1.72 (level 1)
+      macos_14:
+      - 1.72 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('RelatedMatchesCloudServiceEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - RelatedMatchesCloudServiceEnabled: false

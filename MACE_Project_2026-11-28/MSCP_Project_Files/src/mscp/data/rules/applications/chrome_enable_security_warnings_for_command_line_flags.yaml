@@ -1,0 +1,49 @@
+id: chrome_enable_security_warnings_for_command_line_flags
+title: Enable security warnings for command-line flags
+discussion: |-
+  This setting prevents Google Chrome from showing security warnings that potentially dangerous command-line flags are in use at its launch.
+
+  The recommended state of this setting is: `Enabled `(1)
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.34 (level 1)
+      macos_15:
+      - 2.34 (level 1)
+      macos_14:
+      - 2.34 (level 1)
+    controls_v8:
+    - '8.3'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('CommandLineFlagSecurityWarningsEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - CommandLineFlagSecurityWarningsEnabled: true

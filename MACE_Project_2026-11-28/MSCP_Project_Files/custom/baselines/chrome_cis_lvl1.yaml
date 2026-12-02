@@ -1,0 +1,100 @@
+---
+title: 'macOS chrome: Security Configuration - cis_lvl1'
+description: This guide describes the actions to take when securing a macOS chrome system against the cis_lvl1 security benchmark.
+authors:
+  - name: Bob Gendler
+    organization: National Institute of Standards and Technology
+  - name: Dan Brodjieski
+    organization: National Aeronautics and Space Administration
+  - name: Allen Golbig
+    organization: Jamf
+  - name: Edward Byrd
+    organization: Center for Internet Security
+parent_values: cis_lvl1
+platform:
+  os: macOS
+  version: chrome
+profile:
+  - section: applications
+    rules:
+      - chrome_ads_setting_for_sites_with_intrusive_ads
+      - chrome_allow_clipboard_for_these_sites
+      - chrome_allow_download_restrictions
+      - chrome_allow_file_or_directory_picker_apis_to_be_called_without_prior_user_gesture
+      - chrome_allow_google_cast_to_connect_to_cast_devices_on_all_ip_addresses
+      - chrome_allow_local_file_access_to_file_urls_on_these_sites_in_the_pdf_viewer
+      - chrome_allow_queries_to_a_google_time_service
+      - chrome_allow_reporting_of_domain_reliability_related_data
+      - chrome_allow_the_audio_sandbox_to_run
+      - chrome_allow_user_feedback
+      - chrome_allow_web_authentication_requests_on_sites_with_broken_tls_certificates
+      - chrome_allow_websites_to_query_for_available_payment_methods
+      - chrome_block_clipboard_on_these_sites
+      - chrome_block_third_party_cookies
+      - chrome_blocks_external_extensions_from_being_installed
+      - chrome_clear_browsing_data_on_exit
+      - chrome_configure_allowed_app_extension_types
+      - chrome_configure_extension_installation_blocklist
+      - chrome_configure_the_list_of_domains_on_which_safe_browsing_will_not_trigger_warnings
+      - chrome_configure_the_required_domain_names_for_remote_access_clients
+      - chrome_control_availability_of_extensions_unpublished_on_the_chrome_web_store
+      - chrome_control_use_of_insecure_content_exceptions
+      - chrome_cross_origin_http_authentication_prompts
+      - chrome_default_clipboard_setting
+      - chrome_default_geolocation_setting
+      - chrome_default_third_party_storage_partitioning_setting
+      - chrome_determine_the_availability_of_variations
+      - chrome_disable_certificate_transparency_enforcement_for_a_list_of_subjectpublickeyinfo_hashes
+      - chrome_disable_certificate_transparency_enforcement_for_a_list_of_urls
+      - chrome_disable_proceeding_from_the_safe_browsing_warning_page
+      - chrome_disable_saving_browser_history
+      - chrome_disable_synchronization_of_data_with_google
+      - chrome_dns_interception_checks_enabled
+      - chrome_enable_alternate_error_pages
+      - chrome_enable_autofill_for_credit_cards
+      - chrome_enable_automatic_https_upgrades
+      - chrome_enable_component_updates_in_google_chrome
+      - chrome_enable_curtaining_of_remote_access_hosts
+      - chrome_enable_deleting_browser_and_download_history
+      - chrome_enable_firewall_traversal_from_remote_access_host
+      - chrome_enable_globally_scoped_http_auth_cache
+      - chrome_enable_google_cast
+      - chrome_enable_google_cloud_print_proxy
+      - chrome_enable_google_search_side_panel
+      - chrome_enable_leak_detection_for_entered_credentials
+      - chrome_enable_network_prediction
+      - chrome_enable_online_ocsp_crl_checks
+      - chrome_enable_or_disable_pin_less_authentication_for_remote_access_hosts
+      - chrome_enable_or_disable_spell_checking_web_service
+      - chrome_enable_post_quantum_key_agreement_tls
+      - chrome_enable_related_website_sets
+      - chrome_enable_reporting_of_usage_and_crash_related_data
+      - chrome_enable_saving_passwords_to_the_password_manager
+      - chrome_enable_security_warnings_for_command_line_flags
+      - chrome_enable_strict_mime_type_checking_for_worker_scripts
+      - chrome_enable_the_use_of_relay_servers_by_the_remote_access_host
+      - chrome_enable_tls_encrypted_clienthello
+      - chrome_enable_url_keyed_anonymized_data_collection
+      - chrome_enables_managed_extensions_to_use_the_enterprise_hardware_platform_api
+      - chrome_ephemeral_profile
+      - chrome_http_allowlist
+      - chrome_import_autofill_form_data_from_default_browser_on_first_run
+      - chrome_import_of_homepage_from_default_browser_on_first_run
+      - chrome_import_saved_passwords_from_default_browser_on_first_run
+      - chrome_import_search_engines_from_default_browser_on_first_run
+      - chrome_incognito_mode_availability
+      - chrome_keep_browsing_data_when_creating_enterprise_profile_by_default
+      - chrome_list_of_names_that_will_bypass_the_hsts_policy_check
+      - chrome_list_of_types_that_should_be_excluded_from_synchronization
+      - chrome_notify_a_user_that_a_browser_relaunch_or_device_restart_is_recommended_or_required
+      - chrome_origins_or_hostname_patterns_for_which_restrictions_on_insecure_origins_should_not_apply
+      - chrome_proxy_settings
+      - chrome_require_site_isolation_for_every_site
+      - chrome_safe_browsing_protection_level
+      - chrome_set_disk_cache_size_in_bytes
+      - chrome_set_the_time_period_for_update_notifications
+      - chrome_specifies_whether_sharedarraybuffers_can_be_used_in_a_non_cross_origin_isolated_context
+      - chrome_specifies_whether_to_allow_websites_to_make_requests_to_more_private_network_endpoints
+      - chrome_suppress_lookalike_domain_warnings_on_domains
+      - chrome_suppress_the_unsupported_os_warning
+      - chrome_urls_for_which_local_ips_are_exposed_in_webrtc_ice_candidates

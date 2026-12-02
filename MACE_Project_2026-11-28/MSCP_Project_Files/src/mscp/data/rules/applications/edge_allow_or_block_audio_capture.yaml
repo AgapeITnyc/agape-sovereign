@@ -1,0 +1,46 @@
+id: edge_allow_or_block_audio_capture
+title: Allow or block audio capture
+discussion: |-
+  This policy setting configures whether the end-user is prompted for access to audio capture devices.
+
+  **Note:** The _AudioCaptureAllowedUrls_ setting will need to be configured along with this setting if this feature is needed for specific websites.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.46 (level 2)
+      macos_15:
+      - 1.46 (level 2)
+      macos_14:
+      - 1.46 (level 2)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('AudioCaptureAllowed').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - AudioCaptureAllowed: false

@@ -1,0 +1,48 @@
+id: chrome_allow_websites_to_query_for_available_payment_methods
+title: Allow websites to query for available payment methods
+discussion: |-
+  This setting allows you to set whether a website can check to see if the user has payment methods saved.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.63 (level 1)
+      macos_15:
+      - 2.63 (level 1)
+      macos_14:
+      - 2.63 (level 1)
+    controls_v8:
+    - '9.2'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('PaymentMethodQueryEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - PaymentMethodQueryEnabled: false

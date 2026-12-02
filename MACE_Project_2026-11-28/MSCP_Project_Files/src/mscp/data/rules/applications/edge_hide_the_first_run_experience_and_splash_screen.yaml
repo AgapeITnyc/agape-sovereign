@@ -1,0 +1,48 @@
+id: edge_hide_the_first_run_experience_and_splash_screen
+title: Hide the First-run experience and splash screen
+discussion: |-
+  This policy setting controls whether the First-run experience and splash screen is presented to the user the first time Microsoft Edge is opened. Some of the options presented to the user include the ability to import data from other web browsers on the system.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.117 (level 1)
+      macos_15:
+      - 1.117 (level 1)
+      macos_14:
+      - 1.117 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('HideFirstRunExperience').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - HideFirstRunExperience: true

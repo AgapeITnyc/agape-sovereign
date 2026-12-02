@@ -1,0 +1,50 @@
+id: firefox_extensions_blocklist_enabled
+title: extensions.blocklist.enabled
+discussion: |-
+  This feature enables Mozilla Firefox to retrieve a list of blocked applications from the server.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.18.7 (level 1)
+      macos_15:
+      - 1.1.18.7 (level 1)
+      macos_14:
+      - 1.1.18.7 (level 1)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('Preferences').objectForKey('extensions.blocklist.enabled').objectForKey('Value').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Preferences:
+      extensions.blocklist.enabled:
+        Value: true
+        Status: locked

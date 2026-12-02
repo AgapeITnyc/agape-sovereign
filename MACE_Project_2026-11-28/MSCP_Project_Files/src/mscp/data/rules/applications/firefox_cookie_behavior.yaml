@@ -1,0 +1,45 @@
+id: firefox_cookie_behavior
+title: Cookie Behavior
+discussion: |-
+  This policy setting configures the ability for third-party cookies to be downloaded to the system. Third party cookies are cookies sent by a domain that differs from the domain in the browser's address bar.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.6.1 (level 1)
+      macos_15:
+      - 1.1.6.1 (level 1)
+      macos_14:
+      - 1.1.6.1 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('Cookies').objectForKey('Behavior').js
+          EOS
+        result:
+          string: reject-tracker-and-partition-foreign
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Cookies:
+      Behavior: reject-tracker-and-partition-foreign

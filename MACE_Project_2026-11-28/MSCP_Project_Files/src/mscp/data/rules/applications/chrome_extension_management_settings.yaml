@@ -1,0 +1,44 @@
+id: chrome_extension_management_settings
+title: Extension management settings
+discussion: |-
+  This policy setting controls extension management settings for Google Chrome, including any controlled by existing extension-related policies. This policy supersedes any legacy policies that might be set.
+
+  **NOTE:** This policy maps an extension ID or an update URL to its specific setting only. A default configuration can be set for the special ID "*", which applies to all extensions without a custom configuration in this policy. With an update URL, configuration applies to extensions with the exact update URL stated in the extension manifest. If the _override_update_url_ flag is set to true, the extension is installed and updated using the update URL specified in the _ExtensionInstallForcelist (Control which extensions are installed silently)_ policy or in _update_url_ field in this policy. The flag _override_update_url_ is ignored if the _update_url_ is the Chrome Add-ons website update URL.
+
+  **Note #2:** For more granular control the _ExtensionInstallForcelist_ and _ExtensionInstallAllowlist (Allow specific extensions to be installed)_ to allow or force install of specific extensions even if the store is blocked using the JSON in the example. {"update_url:https://clients2.google.com/service/update2/crx":{"installation_mode":"blocked"}}
+
+  For more details, check out the detailed guide to _ExtensionSettings_ policy available from Microsoft at [Detailed guide to the ExtensionSettings policy | Microsoft Learn](https://go.microsoft.com/fwlink/?linkid=2161555).
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.3.5 (level 2)
+      macos_15:
+      - 2.3.5 (level 2)
+      macos_14:
+      - 2.3.5 (level 2)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - ExtensionSettings:
+      '*':
+        installation_mode: blocked

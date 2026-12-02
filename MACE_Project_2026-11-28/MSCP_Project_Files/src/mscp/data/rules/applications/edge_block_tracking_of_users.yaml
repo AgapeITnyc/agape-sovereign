@@ -1,0 +1,64 @@
+id: edge_block_tracking_of_users
+title: Block tracking of users
+discussion: |-
+  This policy setting controls whether websites may track user's web-browsing activity.
+
+  Configuring this setting to `Enabled: Strict (blocks harmful trackers and majority of trackers from all sites; content and ads will have minimal personalization. Some parts of sites might not work)` also conforms to the benchmark.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.64 (level 1)
+      macos_15:
+      - 1.64 (level 1)
+      macos_14:
+      - 1.64 (level 1)
+    controls_v8:
+    - '10.5'
+  disa:
+    cci:
+    - CCI-000388
+    disa_stig:
+    - EDGE-00-000054
+    srg:
+    - SRG-APP-000148
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('TrackingPrevention').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - TrackingPrevention: 2

@@ -1,0 +1,48 @@
+id: edge_enable_upload_files_from_mobile_in_microsoft_edge_desktop
+title: Enable upload files from mobile in Microsoft Edge desktop
+discussion: |-
+  This policy settings allows the configuration of the Edge "Upload from mobile" feature. The "Upload from mobile" feature allows users to select file(s) from a mobile device and upload to a via a webpage in Microsoft Edge.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.108 (level 1)
+      macos_15:
+      - 1.108 (level 1)
+      macos_14:
+      - 1.108 (level 1)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('UploadFromPhoneEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - UploadFromPhoneEnabled: false

@@ -1,0 +1,43 @@
+id: chrome_allow_or_deny_screen_capture
+title: Allow or deny screen capture
+discussion: |-
+  This setting controls whether Google Chrome can use screen-share APIs including web-based online meetings, video, or screen sharing.
+
+  **NOTE:** This setting is not considered (and a site will be allowed to use screen-share APIs) if the site matches an origin pattern in any of the following other settings: _ScreenCaptureAllowedByOrigins_, _WindowCaptureAllowedByOrigins_, _TabCaptureAllowedByOrigins_, _SameOriginTabCaptureAllowedByOrigins_.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.1.1 (level 2)
+      macos_15:
+      - 2.1.1 (level 2)
+      macos_14:
+      - 2.1.1 (level 2)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('ScreenCaptureAllowed').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - ScreenCaptureAllowed: false

@@ -1,0 +1,54 @@
+id: chrome_genai_local_foundational_model_must_be_disabled
+title: GenAI local foundational model must be disabled.
+discussion: |-
+  Configure how Google Chrome downloads the foundational GenAI model and uses it for inference locally.
+
+  When the policy is set to Allowed (0) or not set, the model is downloaded automatically, and used for inference.
+
+  When the policy is set to Disabled (1), the model will not be downloaded.
+
+  Model downloading can also be disabled by ComponentUpdatesEnabled.
+
+  0 = Downloads model automatically
+  1 = Do not download model
+references:
+  nist:
+    800-53r5:
+    - AU-12
+  disa:
+    cci:
+    - CCI-000169
+    disa_stig:
+    - DTBC-0077
+    srg:
+    - SRG-APP-000089
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('GenAILocalFoundationalModelSettings').js
+          EOS
+        result:
+          string: '1'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - GenAILocalFoundationalModelSettings: 1

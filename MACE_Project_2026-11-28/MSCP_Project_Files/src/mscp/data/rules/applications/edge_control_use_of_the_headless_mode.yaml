@@ -1,0 +1,45 @@
+id: edge_control_use_of_the_headless_mode
+title: Control use of the Headless Mode
+discussion: |-
+  This policy setting controls whether users can launch Microsoft Edge in headless mode. A headless browser is a browser that is not configured with a Graphical User Interface (GUI) and is executed via command-line or using network communication.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.79 (level 2)
+      macos_15:
+      - 1.79 (level 2)
+      macos_14:
+      - 1.79 (level 2)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('HeadlessModeEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - HeadlessModeEnabled: false

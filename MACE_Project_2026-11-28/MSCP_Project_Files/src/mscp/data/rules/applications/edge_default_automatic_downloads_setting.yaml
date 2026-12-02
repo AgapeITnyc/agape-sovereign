@@ -1,0 +1,45 @@
+id: edge_default_automatic_downloads_setting
+title: Default automatic downloads setting
+discussion: |-
+  This policy setting controls whether websites can perform multiple downloads successively without user interaction.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.4.9 (level 1)
+      macos_15:
+      - 1.4.9 (level 1)
+      macos_14:
+      - 1.4.9 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DefaultAutomaticDownloadsSetting').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DefaultAutomaticDownloadsSetting: 2

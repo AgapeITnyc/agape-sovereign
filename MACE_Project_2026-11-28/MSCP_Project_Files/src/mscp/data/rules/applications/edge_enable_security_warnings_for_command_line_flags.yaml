@@ -1,0 +1,46 @@
+id: edge_enable_security_warnings_for_command_line_flags
+title: Enable security warnings for command-line flags
+discussion: |-
+  This policy setting prevents Microsoft Edge from showing security warnings that potentially dangerous command-line flags are in use at its' launch.
+
+  The recommended state of this setting is: `Enabled`.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.103 (level 1)
+      macos_15:
+      - 1.103 (level 1)
+      macos_14:
+      - 1.103 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('CommandLineFlagSecurityWarningsEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - CommandLineFlagSecurityWarningsEnabled: true

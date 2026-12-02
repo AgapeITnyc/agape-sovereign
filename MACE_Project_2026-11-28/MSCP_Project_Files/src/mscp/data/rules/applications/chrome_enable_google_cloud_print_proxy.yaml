@@ -1,0 +1,63 @@
+id: chrome_enable_google_cloud_print_proxy
+title: Enable Google Cloud Print Proxy
+discussion: |-
+  This setting enables Google Chrome to act as a proxy between Google Cloud Print and legacy printers connected to the machine.
+
+references:
+  nist:
+    800-53r5:
+    - AC-4
+  cis:
+    benchmark:
+      macos_26:
+      - 2.10.1 (level 1)
+      macos_15:
+      - 2.10.1 (level 1)
+      macos_14:
+      - 2.10.1 (level 1)
+    controls_v8:
+    - '4.8'
+  disa:
+    cci:
+    - CCI-001374
+    disa_stig:
+    - DTBC-0023
+    srg:
+    - SRG-APP-000047
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('CloudPrintProxyEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - CloudPrintProxyEnabled: false

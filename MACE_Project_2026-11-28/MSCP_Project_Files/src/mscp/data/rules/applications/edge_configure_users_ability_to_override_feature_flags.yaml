@@ -1,0 +1,48 @@
+id: edge_configure_users_ability_to_override_feature_flags
+title: Configure users ability to override feature flags
+discussion: |-
+  This policy setting configures users' ability to override state of feature flags. Feature flags are settings a team can define that indicate whether a given set of features is visible in the user experience and/or invoked within the functionality.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.9.1 (level 1)
+      macos_15:
+      - 1.9.1 (level 1)
+      macos_14:
+      - 1.9.1 (level 1)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('FeatureFlagoverridesControl').js
+          EOS
+        result:
+          string: '0'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - FeatureFlagoverridesControl: 0

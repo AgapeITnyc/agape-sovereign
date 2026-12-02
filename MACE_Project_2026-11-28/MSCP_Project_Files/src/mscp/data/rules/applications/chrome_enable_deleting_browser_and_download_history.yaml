@@ -1,0 +1,64 @@
+id: chrome_enable_deleting_browser_and_download_history
+title: Enable deleting browser and download history
+discussion: |-
+  Google Chrome can delete the browser and download history using the clear browsing data menu.
+
+  **NOTE:** Even when this setting is disabled, the browsing and download history aren't guaranteed to be retained. Users can edit or delete the history database files directly, and the browser itself may remove (based on expiration period) or archive any or all history items at any time
+references:
+  nist:
+    800-53r5:
+    - AU-12
+  cis:
+    benchmark:
+      macos_26:
+      - 2.17 (level 1)
+      macos_15:
+      - 2.17 (level 1)
+      macos_14:
+      - 2.17 (level 1)
+    controls_v8:
+    - '9.2'
+  disa:
+    cci:
+    - CCI-000169
+    disa_stig:
+    - DTBC-0052
+    srg:
+    - SRG-APP-000089
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('AllowDeletingBrowserHistory').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - AllowDeletingBrowserHistory: false

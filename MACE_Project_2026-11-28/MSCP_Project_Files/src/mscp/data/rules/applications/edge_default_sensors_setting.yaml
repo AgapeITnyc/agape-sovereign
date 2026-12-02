@@ -1,0 +1,42 @@
+id: edge_default_sensors_setting
+title: Default sensors setting
+discussion: |-
+  This policy setting configures whether websites can access and use sensors such as motion and light.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.82 (level 2)
+      macos_15:
+      - 1.82 (level 2)
+      macos_14:
+      - 1.82 (level 2)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DefaultSensorsSetting').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DefaultSensorsSetting: 2

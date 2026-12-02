@@ -1,0 +1,51 @@
+id: firefox_must_be_configured_to_ask_which_certificate_to_present_to_a_website_when_a_certificate_is_required
+title: Firefox must be configured to ask which certificate to present to a website
+  when a certificate is required.
+discussion: When a website asks for a certificate for user authentication, Firefox
+  must be configured to have the user choose which certificate to present. Websites
+  within DOD require user authentication for access, which increases security for
+  DOD information. Access will be denied to the user if certificate management is
+  not configured.
+references:
+  nist:
+    800-53r5:
+    - IA-5
+  disa:
+    cci:
+    - CCI-000187
+    disa_stig:
+    - FFOX-00-000003
+    srg:
+    - SRG-APP-000177
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('Preferences').objectForKey('security.default_personal_cert').objectForKey('Value').js
+          EOS
+        result:
+          string: Ask Every Time
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Preferences:
+      security.default_personal_cert:
+        Value: Ask Every Time
+        Status: locked

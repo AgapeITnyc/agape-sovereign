@@ -1,0 +1,51 @@
+id: edge_set_disk_cache_size_in_bytes
+title: Set disk cache size, in bytes
+discussion: |-
+  This setting controls the size of the cache, in bytes, used to store files on the disk.
+
+  **Note:** The value specified in this policy isn't a hard boundary but rather a suggestion to the caching system; any value below a few megabytes is too small and will be rounded up to a reasonable minimum.
+
+  **Note #2:** The recommended disk size for cache is 50 - 250MB, according to Microsoft.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.122 (level 1)
+      macos_15:
+      - 1.122 (level 1)
+      macos_14:
+      - 1.122 (level 1)
+    controls_v8:
+    - '8.3'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DiskCacheSize').js
+          EOS
+        result:
+          string: '250609664'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DiskCacheSize: 250609664

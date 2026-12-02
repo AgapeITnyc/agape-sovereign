@@ -1,0 +1,38 @@
+id: edge_control_where_security_restrictions_on_insecure_origins_apply
+title: Control where security restrictions on insecure origins apply
+discussion: |-
+  This policy setting allows for a specified list of origins (URLs) or hostname patterns (like "*.contoso.com") for which security restrictions on insecure origins don´t apply.
+
+  Allowed origins for legacy applications that can´t deploy TLS or set up a staging server for internal web development so that developers can test features requiring secure contexts without having to deploy TLS on the staging server. This policy also prevents the origin from being labeled _Not Secure_ in the omnibox.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.81 (level 1)
+      macos_15:
+      - 1.81 (level 1)
+      macos_14:
+      - 1.81 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - OverrideSecurityRestrictionsOnInsecureOrigin: []

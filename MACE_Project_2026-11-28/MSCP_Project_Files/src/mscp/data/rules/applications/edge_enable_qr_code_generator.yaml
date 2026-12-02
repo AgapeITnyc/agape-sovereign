@@ -1,0 +1,45 @@
+id: edge_enable_qr_code_generator
+title: Enable QR Code Generator
+discussion: |-
+  The QR Code Generator feature in Microsoft Edge allows users the ability to generate QR codes to internal and external sites.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.111 (level 2)
+      macos_15:
+      - 1.111 (level 2)
+      macos_14:
+      - 1.111 (level 2)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('QRCodeGeneratorEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - QRCodeGeneratorEnabled: false

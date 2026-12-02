@@ -1,0 +1,78 @@
+id: edge_allow_download_restrictions
+title: Allow download restrictions
+discussion: |-
+  This policy setting controls whether Microsoft Edge blocks certain types of downloads, and prevents users from bypassing security warnings, depending on the classification of Safe Browsing.
+
+  - (0): `No special restrictions. Default.`
+  - (1): `Block malicious downloads and dangerous file types.`
+  - (2): `Block potentially dangerous or unwanted downloads and dangerous file types.`
+  - (3): `Block all downloads.`
+  - (4): `Block malicious downloads. Recommended.`
+
+  **Note:** These restrictions only apply to downloads from web page content, as well as the 'download link...' context menu option. They do not apply to saving or downloading the currently displayed page, or to the 'Save as PDF' option from the printing options.
+
+  The value for this setting varies by compliance framework; refer to the `odv` section for framework-specific values.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.34 (level 1)
+      macos_15:
+      - 1.34 (level 1)
+      macos_14:
+      - 1.34 (level 1)
+    controls_v8:
+    - '10.5'
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000036
+    srg:
+    - SRG-APP-000141
+odv:
+  hint: "Download restrictions level: 3 = Block all downloads, 4 = Block malicious downloads (recommended)"
+  recommended: 4
+  cis_lvl1: 4
+  cis_lvl2: 4
+  edge_stig: 3
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: low
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: low
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: low
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DownloadRestrictions').js
+          EOS
+        result:
+          string: '$ODV'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DownloadRestrictions: $ODV

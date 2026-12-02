@@ -1,0 +1,61 @@
+id: firefox_the_firefox_new_tab_page_must_not_show_top_sites_sponsored_top_sites_pocket_recommendations_sponsored_pocket_stories_searches_highlights_or_snippets
+title: The Firefox New Tab page must not show Top Sites, Sponsored Top Sites, Pocket
+  Recommendations, Sponsored Pocket Stories, Searches, Highlights, or Snippets.
+discussion: |-
+  The New Tab page by default shows a list of built-in top sites, as well as the top sites the user has visited.
+
+  It is detrimental for applications to provide, or install by default, functionality exceeding requirements or mission objectives. These unnecessary capabilities or services are often overlooked and therefore may remain unsecured. They increase the risk to the platform by providing additional attack vectors.
+
+  Applications are capable of providing a wide variety of functions and services. Some of the functions and services, provided by default, may not be necessary to support essential organizational operations (e.g., key missions, functions).
+
+  Examples of non-essential capabilities include but are not limited to advertising software or browser plug-ins that are not related to requirements or provide a wide array of functionality not required for every mission but that cannot be disabled.
+
+  The new tab page must not actively show user activity.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - FFOX-00-000029
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('FirefoxHome').objectForKey('Search').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - FirefoxHome:
+      Search: false
+      TopSites: false
+      SponsoredTopSites: false
+      Pocket: false
+      SponsoredPocket: false
+      Highlights: false
+      Snippets: false
+      Locked: true

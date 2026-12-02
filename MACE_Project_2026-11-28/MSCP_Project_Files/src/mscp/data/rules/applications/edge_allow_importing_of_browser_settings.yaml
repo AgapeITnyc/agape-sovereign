@@ -1,0 +1,63 @@
+id: edge_allow_importing_of_browser_settings
+title: Allow importing of browser settings
+discussion: |-
+  This policy setting controls whether users are able to import settings from another browser into Microsoft Edge.
+
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.40 (level 1)
+      macos_15:
+      - 1.40 (level 1)
+      macos_14:
+      - 1.40 (level 1)
+    controls_v8:
+    - '4.8'
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000014
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: low
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: low
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: low
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ImportBrowserSettings').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ImportBrowserSettings: false

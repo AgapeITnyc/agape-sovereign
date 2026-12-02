@@ -1,0 +1,45 @@
+id: firefox_enterprise_policies_prereq
+title: 'Firefox Enterprise Policies Must Be Enabled (Prerequisite: Not From Any Benchmark)'
+discussion: |-
+  This rule is not derived from any benchmark document (CIS or STIG). It is a prerequisite that must be included in all Firefox baselines for policy enforcement to function correctly.
+
+  Firefox on macOS only applies enterprise policies in the org.mozilla.firefox preference domain when EnterprisePoliciesEnabled is set to true. Without this setting, all other Firefox policies in this baseline are silently ignored, regardless of whether the configuration profile is correctly deployed via MDM.
+
+references:
+  nist: {}
+  cis: {}
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: high
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: high
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: high
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('EnterprisePoliciesEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - EnterprisePoliciesEnabled: true

@@ -1,0 +1,40 @@
+id: chrome_allow_file_or_directory_picker_apis_to_be_called_without_prior_user_gesture
+title: Allow file or directory picker APIs to be called without prior user gesture
+discussion: |-
+  This setting controls the ability for `showOpenFilePicker()`, `showSaveFilePicker()`, and `showDirectoryPicker()` web APIs to be called without user interaction.
+
+  If the value for `FileOrDirectoryPickerWithoutGestureAllowedForOrigins` is not changed from the default, it will behave as if it is disabled.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.46 (level 1)
+      macos_15:
+      - 2.46 (level 1)
+      macos_14:
+      - 2.46 (level 1)
+    controls_v8:
+    - '7.2'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - FileOrDirectoryPickerWithoutGestureAllowedForOrigins: []

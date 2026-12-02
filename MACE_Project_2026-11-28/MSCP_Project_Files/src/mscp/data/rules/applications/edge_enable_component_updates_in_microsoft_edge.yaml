@@ -1,0 +1,51 @@
+id: edge_enable_component_updates_in_microsoft_edge
+title: Enable component updates in Microsoft Edge
+discussion: |-
+  This policy determines whether updates for Microsoft Edge components are enabled in Microsoft Edge.
+
+  The recommendation state for this setting is: `Enabled`.
+
+  **Note:** Updates that are deemed "critical for security" are still applied even if you disable this policy as well as any component that doesn't contain executable code, that doesn't significantly alter the behavior of the browser.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.94 (level 1)
+      macos_15:
+      - 1.94 (level 1)
+      macos_14:
+      - 1.94 (level 1)
+    controls_v8:
+    - '7.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ComponentUpdatesEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ComponentUpdatesEnabled: true

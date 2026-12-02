@@ -1,0 +1,64 @@
+id: edge_notify_a_user_that_a_browser_restart_is_recommended_or_required_for_pending_updates
+title: Notify a user that a browser restart is recommended or required for pending updates
+discussion: |-
+  This setting determines whether a notification to restart Microsoft Edge due to an update is recommended or required.
+
+  **Note:** If this setting is set as prescribed, the browser will automatically restart based on the _RelaunchNotificationPeriod_ setting which is recommended to be 24 hours.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.121 (level 1)
+      macos_15:
+      - 1.121 (level 1)
+      macos_14:
+      - 1.121 (level 1)
+    controls_v8:
+    - '7.4'
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000061
+    srg:
+    - SRG-APP-000156
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('RelaunchNotification').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - RelaunchNotification: 2

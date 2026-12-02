@@ -1,0 +1,51 @@
+id: chrome_keep_browsing_data_when_creating_enterprise_profile_by_default
+title: Keep browsing data when creating enterprise profile by default
+discussion: |-
+  This setting controls keeping existing browser data when an enterprise profile is created. It can be configured to either:
+
+  - Disabled (0): `Do not check the option to keep existing browsing data by default`
+  - Enabled (1): `Check the option to keep existing browsing data by default`
+
+  If the value for `EnterpriseProfileCreationKeepBrowsingData` is not changed from the default, it will behave as if it is enabled.
+
+  **Note:** Unlike other policy settings, the user does get to decide whether or not to keep any existing browsing data when creating an enterprise profile.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.44 (level 1)
+      macos_15:
+      - 2.44 (level 1)
+      macos_14:
+      - 2.44 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('EnterpriseProfileCreationKeepBrowsingData').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - EnterpriseProfileCreationKeepBrowsingData: true

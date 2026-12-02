@@ -1,0 +1,48 @@
+id: edge_the_list_of_domains_for_which_microsoft_defender_smartscreen_will_not_trigger_warnings_must_be_allowlisted_if_used
+title: The list of domains for which Microsoft Defender SmartScreen will not trigger
+  warnings must be allowlisted if used.
+discussion: |-
+  Configure the list of Microsoft Defender SmartScreen trusted domains. This means Microsoft Defender SmartScreen will not check for potentially malicious resources, such as phishing software and other malware, if the source URLs match these domains. The Microsoft Defender SmartScreen download protection service will not check downloads hosted on these domains.
+
+  If this policy is enabled, Microsoft Defender SmartScreen trusts these domains. If the policy is disabled or not set, default Microsoft Defender SmartScreen protection is applied to all resources.
+references:
+  nist:
+    800-53r5:
+    - MA-3
+  disa:
+    cci:
+    - CCI-000870
+    disa_stig:
+    - EDGE-00-000004
+    srg:
+    - SRG-APP-000073
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: low
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: low
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: low
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('SmartScreenAllowListDomains').js
+          EOS
+        result:
+          string: ''
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - SmartScreenAllowListDomains: []

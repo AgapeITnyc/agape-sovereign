@@ -1,0 +1,46 @@
+id: edge_control_use_of_the_serial_api
+title: Control use of the Serial API
+discussion: |-
+  This policy setting configures whether websites can access the systems serial ports.
+
+  **Note:** If more granular control is needed (per website) then this setting can be used in combination with the _SerialAllowAllPortsForUrls_ (Allow the Serial API on specific sites), _SerialAskForUrls_ and _SerialBlockedForUrls_ (Block the Serial API on specific sites) settings. For example, SerialAllowAllPortsForUrls can be used to allow serial port access to specific sites. Please see the References Section for more information.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.80 (level 2)
+      macos_15:
+      - 1.80 (level 2)
+      macos_14:
+      - 1.80 (level 2)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DefaultSerialGuardSetting').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DefaultSerialGuardSetting: 2

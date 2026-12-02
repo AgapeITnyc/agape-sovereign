@@ -1,0 +1,45 @@
+id: edge_disable_saving_browser_history
+title: Disable saving browser history
+discussion: |-
+  This policy controls whether browser history is saved and prevents users from changing the policy.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.84 (level 1)
+      macos_15:
+      - 1.84 (level 1)
+      macos_14:
+      - 1.84 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('SavingBrowserHistoryDisabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - SavingBrowserHistoryDisabled: false

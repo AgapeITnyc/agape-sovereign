@@ -1,0 +1,39 @@
+id: edge_allow_read_access_via_the_file_system_api_on_these_sites
+title: Allow read access via the File System API on these sites
+discussion: |-
+  This policy setting allows organizations to list the URL patterns that specify which sites can ask users to grant them read access to files or directories in the host operating system´s file system via the File System API.
+
+  **Note:** Leaving this policy not configured allows the _DefaultFileSystemReadGuardSetting_ (Control use of the File System API for reading) to apply for all sites. This setting is configured in the Level 2 profile: _Ensure 'Control use of the File System API for reading' is set to 'Enabled: Don't allow any site to request read access to files and directories'_.
+
+  **Note #2:** URL patterns can´t conflict with _FileSystemReadBlockedForUrls_ (Block read access via the File System API on these sites). Neither policy takes precedence if a URL matches with both.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.4.1 (level 2)
+      macos_15:
+      - 1.4.1 (level 2)
+      macos_14:
+      - 1.4.1 (level 2)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - FileSystemReadAskForUrls: []

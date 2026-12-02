@@ -1,0 +1,48 @@
+id: edge_control_use_of_the_file_system_api_for_writing
+title: Control use of the File System API for writing
+discussion: |-
+  This policy setting specifies whether websites can ask for write access to the host operating system´s filesystem using the File System API. By default, websites can ask for access. Users can change this setting. By setting this policy to (2), access is denied.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.4.6 (level 1)
+      macos_15:
+      - 1.4.6 (level 1)
+      macos_14:
+      - 1.4.6 (level 1)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DefaultFileSystemWriteGuardSetting').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DefaultFileSystemWriteGuardSetting: 2

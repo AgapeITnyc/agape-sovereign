@@ -1,0 +1,48 @@
+id: chrome_the_default_search_provider_url_must_be_set_to_perform_encrypted_searches
+title: The default search provider URL must be set to perform encrypted searches.
+discussion: Specifies the URL of the search engine used when doing a default search.
+  The URL should contain the string '{searchTerms}', which will be replaced at query
+  time by the terms the user is searching for. This option must be set when the 'DefaultSearchProviderEnabled'
+  policy is enabled and will only be respected if this is the case.  When doing internet
+  searches it is important to use an encrypted connection via https.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - DTBC-0008
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('DefaultSearchProviderSearchURL').js
+          EOS
+        result:
+          string: https://www.google.com/search?q={searchTerms}
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - DefaultSearchProviderSearchURL: https://www.google.com/search?q={searchTerms}

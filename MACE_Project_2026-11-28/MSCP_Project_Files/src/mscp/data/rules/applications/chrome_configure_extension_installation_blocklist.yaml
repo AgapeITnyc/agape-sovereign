@@ -1,0 +1,60 @@
+id: chrome_configure_extension_installation_blocklist
+title: Configure extension installation blocklist
+discussion: |-
+  Enabling this setting allows you to specify which extensions the users can NOT install. Extensions already installed will be removed if blocklisted.
+
+  `Disabled` (0): then the user can install any extension in Google Chrome.
+
+  **NOTE:** Chrome does offer a more granular permission-based configuration called `Extension management settings` if blocklisting all extensions is too aggressive, which allows an organization to drill down to the exact permissions that they want to lock down. The extensions management settings require more coordination and effort to understand what the security requirements are to block site and device permissions globally as well as more IT management to deploy. The benefit would be allowing access to more extensions to their end-users. See link in reference section
+
+  **NOTE:** If Chrome Cleanup is Disabled, users may want to configure the extension blocklist instead of using the Extension Management option. Chrome Cleanup can help protect against malicious extensions when paired with the Extension Management setting.
+references:
+  nist:
+    800-53r5:
+    - AU-12
+  cis:
+    benchmark:
+      macos_26:
+      - 2.3.3 (level 1)
+      macos_15:
+      - 2.3.3 (level 1)
+      macos_14:
+      - 2.3.3 (level 1)
+    controls_v8:
+    - '9.4'
+  disa:
+    cci:
+    - CCI-000169
+    disa_stig:
+    - DTBC-0005
+    srg:
+    - SRG-APP-000089
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: chrome_stig
+        severity: medium
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - ExtensionInstallBlocklist:
+    - '*'

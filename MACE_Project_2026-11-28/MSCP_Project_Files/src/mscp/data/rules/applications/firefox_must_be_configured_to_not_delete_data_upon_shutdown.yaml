@@ -1,0 +1,53 @@
+id: firefox_must_be_configured_to_not_delete_data_upon_shutdown
+title: Firefox must be configured to not delete data upon shutdown.
+discussion: For diagnostic purposes, data must remain behind when the browser is closed.
+  This is required to meet non-repudiation controls.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - FFOX-00-000017
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('SanitizeOnShutdown').objectForKey('Cache').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - SanitizeOnShutdown:
+      Cache: false
+      Cookies: false
+      Downloads: false
+      FormData: false
+      History: false
+      Sessions: false
+      SiteSettings: false
+      OfflineApps: false
+      Locked: true

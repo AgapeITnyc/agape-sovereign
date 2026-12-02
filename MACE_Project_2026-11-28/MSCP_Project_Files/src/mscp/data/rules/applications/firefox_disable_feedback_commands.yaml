@@ -1,0 +1,59 @@
+id: firefox_disable_feedback_commands
+title: Disable Feedback Commands
+discussion: |-
+  This policy setting configures accessibility to the Submit Feedback and Report Deceptive Site menu items in the help menu.
+
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.27 (level 1)
+      macos_15:
+      - 1.1.27 (level 1)
+      macos_14:
+      - 1.1.27 (level 1)
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - FFOX-00-000036
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('DisableFeedbackCommands').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - DisableFeedbackCommands: true

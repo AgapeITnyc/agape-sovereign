@@ -1,0 +1,45 @@
+id: edge_allow_users_to_manage_installed_ca_certificates
+title: Allow users to manage installed CA certificates
+discussion: |-
+  This policy configures the level of access users have when managing CA certificates in Microsoft Edge.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.3.1 (level 1)
+      macos_15:
+      - 1.3.1 (level 1)
+      macos_14:
+      - 1.3.1 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('CACertificatemanagementAllowed').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - CACertificatemanagementAllowed: 2

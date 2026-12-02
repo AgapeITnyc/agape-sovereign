@@ -1,0 +1,45 @@
+id: edge_configure_online_text_to_speech
+title: Configure Online Text To Speech
+discussion: |-
+  This policy setting determines whether Online Text to Speech voice fonts which is part of Azure Cognitive Services, are available. These voice fonts are higher quality than the pre-installed system voice fonts.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.71 (level 2)
+      macos_15:
+      - 1.71 (level 2)
+      macos_14:
+      - 1.71 (level 2)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ConfigureOnlineTextToSpeech').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ConfigureOnlineTextToSpeech: false

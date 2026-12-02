@@ -1,0 +1,49 @@
+id: edge_dns_interception_checks_enabled
+title: DNS interception checks enabled
+discussion: |-
+  This policy setting determines whether a local switch is configured for DNS interception checks. These checks attempt to discover if the browser is behind a proxy that redirects unknown host names.
+
+  **Note:** This detection might not be necessary in an enterprise environment where the network configuration is known. It can be disabled to avoid additional DNS and HTTP traffic on start-up and each DNS configuration change.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.86 (level 1)
+      macos_15:
+      - 1.86 (level 1)
+      macos_14:
+      - 1.86 (level 1)
+    controls_v8:
+    - '9.2'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DNSInterceptionChecksEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DNSInterceptionChecksEnabled: true

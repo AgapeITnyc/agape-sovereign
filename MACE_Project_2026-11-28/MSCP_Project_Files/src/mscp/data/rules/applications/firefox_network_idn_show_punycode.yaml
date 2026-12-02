@@ -1,0 +1,50 @@
+id: firefox_network_idn_show_punycode
+title: network.IDN_show_punycode
+discussion: |-
+  This setting determines whether Internationalized Domain Names (IDNs) displayed in the browser are displayed as Punycode or as Unicode.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.18.9 (level 1)
+      macos_15:
+      - 1.1.18.9 (level 1)
+      macos_14:
+      - 1.1.18.9 (level 1)
+    controls_v8:
+    - '10.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('Preferences').objectForKey('network.IDN_show_punycode').objectForKey('Value').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Preferences:
+      network.IDN_show_punycode:
+        Value: true
+        Status: locked

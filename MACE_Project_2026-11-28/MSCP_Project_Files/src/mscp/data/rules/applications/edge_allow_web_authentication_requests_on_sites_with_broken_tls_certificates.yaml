@@ -1,0 +1,48 @@
+id: edge_allow_web_authentication_requests_on_sites_with_broken_tls_certificates
+title: Allow Web Authentication requests on sites with broken TLS certificates
+discussion: |-
+  This policy setting configures whether Microsoft Edge will allow web authentication requests on websites that have TLS certificates with errors (i.e. Websites considered not secure).
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.58 (level 1)
+      macos_15:
+      - 1.58 (level 1)
+      macos_14:
+      - 1.58 (level 1)
+    controls_v8:
+    - '10.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('AllowWebAuthnWithBrokenTlsCerts').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - AllowWebAuthnWithBrokenTlsCerts: false

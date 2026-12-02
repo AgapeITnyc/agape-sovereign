@@ -1,0 +1,48 @@
+id: edge_clear_browsing_data_when_microsoft_edge_closes
+title: Clear browsing data when Microsoft Edge closes
+discussion: |-
+  This policy controls whether web browser data, such as forms, passwords and visited sites is deleted each time Microsoft Edge is closed.
+
+  The Recommended state for this setting is: `Disabled`.
+
+  **Note:** If this policy is enabled, the _AllowDeletingBrowserHistory_ policy will take precedence over the _ClearBrowsingDataOnExit_ policy and all data will be deleted when Microsoft Edge closes, regardless of how _AllowDeletingBrowserHistory_ is configured. The _AllowDeletingBrowserHistory_ policy is set to `Disabled` as a safeguard incase this policy is changed.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.66 (level 1)
+      macos_15:
+      - 1.66 (level 1)
+      macos_14:
+      - 1.66 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ClearBrowsingDataOnExit').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ClearBrowsingDataOnExit: false

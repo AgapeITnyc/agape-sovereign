@@ -1,0 +1,48 @@
+id: chrome_the_default_search_providers_name_must_be_set
+title: The default search providers name must be set.
+discussion: Specifies the name of the default search provider that is to be used,
+  if left empty or not set, the host name specified by the search URL will be used.
+  This policy is only considered if the 'DefaultSearchProviderEnabled' policy is enabled.
+  When doing internet searches it is important to use an encrypted connection via
+  https.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - DTBC-0007
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('DefaultSearchProviderName').js
+          EOS
+        result:
+          string: Google Encrypted
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - DefaultSearchProviderName: Google Encrypted

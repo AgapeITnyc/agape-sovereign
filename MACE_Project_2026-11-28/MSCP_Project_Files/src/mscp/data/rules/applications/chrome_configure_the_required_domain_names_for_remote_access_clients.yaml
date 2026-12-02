@@ -1,0 +1,42 @@
+id: chrome_configure_the_required_domain_names_for_remote_access_clients
+title: Configure the required domain names for remote access clients
+discussion: |-
+  Chrome allows the configuration of a list of domains that are allowed to access the user's system. When enabled, remote systems can only connect if they are one of the specified domains listed.
+
+  Setting this to an empty list (Disabled) allows remote systems from any domain to connect to this user's system.
+
+  **NOTE:** The list of domains is organization specific.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.13.5 (level 1)
+      macos_15:
+      - 2.13.5 (level 1)
+      macos_14:
+      - 2.13.5 (level 1)
+    controls_v8:
+    - '13.5'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - RemoteAccessHostClientDomainList: []

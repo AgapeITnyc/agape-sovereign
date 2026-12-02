@@ -1,0 +1,48 @@
+id: edge_wallet_e_tree_enabled
+title: Edge Wallet E-Tree Enabled
+discussion: |-
+  This policy settings configures the use of the Wallet E-Tree feature in Microsoft Edge.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.89 (level 1)
+      macos_15:
+      - 1.89 (level 1)
+      macos_14:
+      - 1.89 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('EdgeWalletEtreeEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - EdgeWalletEtreeEnabled: false

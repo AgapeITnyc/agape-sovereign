@@ -1,0 +1,46 @@
+id: chrome_default_notification_setting
+title: Default notification setting
+discussion: |-
+  Google Chrome offers websites the ability to display desktop notifications. These are push messages which are sent from the website operator through Google infrastructure to Chrome.
+
+  - `Allow sites to show desktop notifications` (1)
+  - `Do not allow any site to show desktop notifications` (2)
+  - `Ask every time a site wants to show desktop notifications` (3)
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.2.9 (level 2)
+      macos_15:
+      - 2.2.9 (level 2)
+      macos_14:
+      - 2.2.9 (level 2)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('DefaultNotificationsSetting').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - DefaultNotificationsSetting: 2

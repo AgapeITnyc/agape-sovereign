@@ -1,0 +1,48 @@
+id: firefox_extension_recommendations_must_be_disabled
+title: Firefox extension recommendations must be disabled.
+discussion: The Recommended Extensions program makes it easier for users to discover
+  extensions that have been reviewed for security, functionality, and user experience.
+  Allowed extensions are to be centrally managed.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - FFOX-00-000026
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('Preferences').objectForKey('extensions.htmlaboutaddons.recommendations.enabled').objectForKey('Value').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- firefox
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - Preferences:
+      extensions.htmlaboutaddons.recommendations.enabled:
+        Value: false
+        Status: locked

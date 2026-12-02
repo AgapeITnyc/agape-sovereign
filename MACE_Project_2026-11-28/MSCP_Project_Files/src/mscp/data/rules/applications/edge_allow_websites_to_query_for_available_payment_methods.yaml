@@ -1,0 +1,63 @@
+id: edge_allow_websites_to_query_for_available_payment_methods
+title: Allow websites to query for available payment methods
+discussion: |-
+  This policy setting allows you to set whether a website can check to see if the user has payment methods saved.
+
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.59 (level 1)
+      macos_15:
+      - 1.59 (level 1)
+      macos_14:
+      - 1.59 (level 1)
+    controls_v8:
+    - '4.8'
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000055
+    srg:
+    - SRG-APP-000149
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('PaymentMethodQueryEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - PaymentMethodQueryEnabled: false

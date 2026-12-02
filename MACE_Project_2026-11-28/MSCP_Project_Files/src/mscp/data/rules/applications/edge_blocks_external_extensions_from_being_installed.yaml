@@ -1,0 +1,48 @@
+id: edge_blocks_external_extensions_from_being_installed
+title: Blocks external extensions from being installed
+discussion: |-
+  This policy setting determines whether external extensions (an extension that is not installed from the Chrome Web Store) can be installed.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.10.1 (level 1)
+      macos_15:
+      - 1.10.1 (level 1)
+      macos_14:
+      - 1.10.1 (level 1)
+    controls_v8:
+    - '2.3'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('BlockExternalExtensions').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - BlockExternalExtensions: true

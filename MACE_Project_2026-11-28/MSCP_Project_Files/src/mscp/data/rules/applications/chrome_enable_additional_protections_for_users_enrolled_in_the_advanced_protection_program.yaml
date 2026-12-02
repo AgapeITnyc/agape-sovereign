@@ -1,0 +1,43 @@
+id: chrome_enable_additional_protections_for_users_enrolled_in_the_advanced_protection_program
+title: Enable additional protections for users enrolled in the Advanced Protection program
+discussion: |-
+  The Advanced Protection Program is a service offered by Google for users whose accounts contain particularly valuable files or sensitive information. This service requires at least one passkey or FIDO compliant security key. Since this is an additional service, and requires the purchase of additional hardware, this is not a scored recommendation but is recommended for anyone who is already signed up for the Advanced Protection Program service.
+
+  **Note:** At the time this benchmark was published the Advanced Protection Program was available at no charge but to use the program your organization may need to purchase security keys.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.16 (level 2)
+      macos_15:
+      - 2.16 (level 2)
+      macos_14:
+      - 2.16 (level 2)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('AdvancedProtectionAllowed').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - AdvancedProtectionAllowed: true

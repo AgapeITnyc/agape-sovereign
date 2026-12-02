@@ -1,0 +1,51 @@
+id: edge_the_ability_of_sites_to_show_popups_must_be_disabled
+title: The ability of sites to show pop-ups must be disabled.
+discussion: |-
+  Set whether websites can show pop-up windows. Pop-ups can be allowed on all websites ("AllowPopups") or blocked on all sites ("BlockPopups").
+
+  If this policy is configured, pop-up windows are blocked by default, and users can change this setting.
+
+  Policy options mapping:
+  - AllowPopups (1) = Allow all sites to show pop-ups.
+  - BlockPopups (2) = Do not allow any site to show pop-ups.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000008
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DefaultPopupsSetting').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DefaultPopupsSetting: 2

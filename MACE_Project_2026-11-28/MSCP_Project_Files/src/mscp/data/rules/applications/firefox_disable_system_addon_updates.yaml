@@ -1,0 +1,47 @@
+id: firefox_disable_system_addon_updates
+title: Disable System Addon Updates
+discussion: |-
+  This policy setting configures the ability for Firefox to automatically download and install updates for Addons.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.34 (level 1)
+      macos_15:
+      - 1.1.34 (level 1)
+      macos_14:
+      - 1.1.34 (level 1)
+    controls_v8:
+    - '7.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('DisableSystemAddonUpdate').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - DisableSystemAddonUpdate: false

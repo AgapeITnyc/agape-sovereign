@@ -1,0 +1,48 @@
+id: edge_allow_cross_origin_http_authentication_prompts
+title: Allow cross-origin HTTP Authentication prompts
+discussion: |-
+  This policy setting controls whether third-party sub-content can open a HTTP Basic Auth dialog and is typically disabled.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.13.2 (level 1)
+      macos_15:
+      - 1.13.2 (level 1)
+      macos_14:
+      - 1.13.2 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('AllowCrossOriginAuthPrompt').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - AllowCrossOriginAuthPrompt: false

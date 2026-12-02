@@ -1,0 +1,48 @@
+id: edge_allow_managed_extensions_to_use_the_enterprise_hardware_platform_api
+title: Allow managed extensions to use the Enterprise Hardware Platform API
+discussion: |-
+  This policy setting allows extensions installed by enterprise policies to be allowed to use the Enterprise Hardware Platform API. This API handles requests from extensions for the manufacturer and model of the hardware platform where the browser is running.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.45 (level 1)
+      macos_15:
+      - 1.45 (level 1)
+      macos_14:
+      - 1.45 (level 1)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('EnterpriseHardwarePlatformAPIEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - EnterpriseHardwarePlatformAPIEnabled: false

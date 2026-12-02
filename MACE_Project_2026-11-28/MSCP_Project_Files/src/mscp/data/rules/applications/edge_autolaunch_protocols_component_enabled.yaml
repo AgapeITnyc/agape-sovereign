@@ -1,0 +1,45 @@
+id: edge_autolaunch_protocols_component_enabled
+title: AutoLaunch Protocols Component Enabled
+discussion: |-
+  This policy setting controls the AutoLaunch Protocols Component. This component allows Microsoft to provide a list similar to the _AutoLaunchProtocolsFromOrigins_ (Define a list of Protocols that can launch an external application from listed origins without prompting the user) policy, which allows certain external Protocols to launch without prompt or blocking certain Protocols (on specified origins).
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.60 (level 2)
+      macos_15:
+      - 1.60 (level 2)
+      macos_14:
+      - 1.60 (level 2)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('AutoLaunchProtocolsComponentEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - AutoLaunchProtocolsComponentEnabled: false

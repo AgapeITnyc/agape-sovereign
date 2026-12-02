@@ -1,0 +1,63 @@
+id: edge_enable_site_isolation_for_every_site
+title: Enable site isolation for every site
+discussion: |-
+  This policy setting ensures that each website runs in its own process so that a site will not be able to utilize or take data from another running site.
+
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  cis:
+    benchmark:
+      macos_26:
+      - 1.104 (level 1)
+      macos_15:
+      - 1.104 (level 1)
+      macos_14:
+      - 1.104 (level 1)
+    controls_v8:
+    - '10.5'
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - EDGE-00-000047
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('SitePerProcess').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - SitePerProcess: true

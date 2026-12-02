@@ -1,0 +1,48 @@
+id: edge_in_app_support_enabled
+title: In-app support Enabled
+discussion: |-
+  This policy setting allows users to contact in-app Microsoft support agents directly from the Microsoft Edge browser.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.118 (level 1)
+      macos_15:
+      - 1.118 (level 1)
+      macos_14:
+      - 1.118 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('InAppSupportEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - InAppSupportEnabled: false

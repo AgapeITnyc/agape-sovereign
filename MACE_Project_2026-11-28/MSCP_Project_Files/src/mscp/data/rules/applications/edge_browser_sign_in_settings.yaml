@@ -1,0 +1,48 @@
+id: edge_browser_sign_in_settings
+title: Browser sign-in settings
+discussion: |-
+  This policy setting controls whether a user can sign into Microsoft Edge with an account to use services such as sync and single sign on.
+
+  **Note:** To control the availability of sync, use the _SyncDisabled_ (Disable synchronization of data using Microsoft sync services) policy.
+
+  **Note #2:** This setting works in conjunction with the _NonRemovableProfileEnabled_ setting which will need to be set to `Disabled` because the setting _NonRemovableProfileEnabled_ disables the creation of an automatically signed in browser profile.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.65 (level 2)
+      macos_15:
+      - 1.65 (level 2)
+      macos_14:
+      - 1.65 (level 2)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('BrowserSignin').js
+          EOS
+        result:
+          string: '0'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - BrowserSignin: 0

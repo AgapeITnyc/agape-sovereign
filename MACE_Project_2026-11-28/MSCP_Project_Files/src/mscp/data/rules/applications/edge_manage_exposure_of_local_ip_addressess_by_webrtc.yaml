@@ -1,0 +1,40 @@
+id: edge_manage_exposure_of_local_ip_addressess_by_webrtc
+title: Manage exposure of local IP addressess by WebRTC
+discussion: |-
+  This policy setting specifies a list of URLs or patterns which local IP address will be exposed by WebRTC.
+
+  **Note:** If this policy is enabled, disabled, or not configured, and _edge://flags/#enable-webrtc-hide-local-ips-with-mdns_ is Disabled, WebRTC will expose local IP addresses.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.120 (level 1)
+      macos_15:
+      - 1.120 (level 1)
+      macos_14:
+      - 1.120 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - WebRtcLocalIpsAllowedUrls: []

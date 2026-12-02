@@ -1,0 +1,52 @@
+id: chrome_default_search_provider_must_be_enabled
+title: Default search provider must be enabled.
+discussion: Policy enables the use of a default search provider. If you enable this
+  setting, a default search is performed when the user types text in the omnibox that
+  is not a URL. You can specify the default search provider to be used by setting
+  the rest of the default search policies. If these are left empty, the user can choose
+  the default provider. If you disable this setting, no search is performed when the
+  user enters non-URL text in the omnibox. If you enable or disable this setting,
+  users cannot change or override this setting in Google Chrome. If this policy is
+  left not set, the default search provider is enabled, and the user will be able
+  to set the search provider list.
+references:
+  nist:
+    800-53r5:
+    - CM-7
+  disa:
+    cci:
+    - CCI-000381
+    disa_stig:
+    - DTBC-0009
+    srg:
+    - SRG-APP-000141
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('DefaultSearchProviderEnabled').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - DefaultSearchProviderEnabled: true

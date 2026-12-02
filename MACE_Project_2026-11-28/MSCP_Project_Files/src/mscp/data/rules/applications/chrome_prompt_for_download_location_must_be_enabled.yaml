@@ -1,0 +1,47 @@
+id: chrome_prompt_for_download_location_must_be_enabled
+title: Prompt for download location must be enabled.
+discussion: If the policy is enabled, the user will be asked where to save each file
+  before downloading. If the policy is disabled, downloads will start immediately,
+  and the user will not be asked where to save the file. If the policy is not configured,
+  the user will be able to change this setting.
+references:
+  nist:
+    800-53r5:
+    - AU-12
+  disa:
+    cci:
+    - CCI-000169
+    disa_stig:
+    - DTBC-0053
+    srg:
+    - SRG-APP-000089
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: chrome_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('PromptForDownloadLocation').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - PromptForDownloadLocation: true

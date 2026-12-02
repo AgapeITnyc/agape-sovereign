@@ -1,0 +1,49 @@
+id: edge_allow_google_cast_to_connect_to_cast_devices_on_all_ip_addresses
+title: Allow Google Cast to connect to Cast devices on all IP addresses
+discussion: |-
+  This policy setting controls whether Google Cast can connect to all IP Addresses or only private IP Addresses as defined in RFC1918 (IPv4) and RFC4193 (IPv6).
+
+  **Note:** If the _EnabledMediaRouter_ policy is set to `Disabled` there is no positive or negative effect for this setting.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.37 (level 1)
+      macos_15:
+      - 1.37 (level 1)
+      macos_14:
+      - 1.37 (level 1)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('MediaRouterCastAllowAllIPs').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - MediaRouterCastAllowAllIPs: false

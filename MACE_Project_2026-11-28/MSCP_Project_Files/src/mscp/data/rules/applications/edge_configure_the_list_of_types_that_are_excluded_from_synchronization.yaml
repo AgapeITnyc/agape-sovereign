@@ -1,0 +1,37 @@
+id: edge_configure_the_list_of_types_that_are_excluded_from_synchronization
+title: Configure the list of types that are excluded from synchronization
+discussion: |-
+  This policy setting allows you to specify data types that will be limited/excluded from uploading data to the Microsoft Edge synchronization service.
+
+  **Note:** In a High Security/Sensitive Data Environment (L2), this setting should also include the following options: `settings`, `favorites`, `addressesAndMore`, `extensions` and `collections`.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.75 (level 1)
+      macos_15:
+      - 1.75 (level 1)
+      macos_14:
+      - 1.75 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - SyncTypesListDisabled: []

@@ -1,0 +1,45 @@
+id: edge_control_use_of_the_webhid_api
+title: Control use of the WebHID API
+discussion: |-
+  This policy setting determines whether a website can ask for access to use the WebHID API. The WebHID API allows websites to access alternative auxiliary keyboards and exotic gamepads.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.4.8 (level 2)
+      macos_15:
+      - 1.4.8 (level 2)
+      macos_14:
+      - 1.4.8 (level 2)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('DefaultWebHidGuardSetting').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - DefaultWebHidGuardSetting: 2

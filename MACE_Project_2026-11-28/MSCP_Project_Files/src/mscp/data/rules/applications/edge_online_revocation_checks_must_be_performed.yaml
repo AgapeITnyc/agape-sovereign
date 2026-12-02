@@ -1,0 +1,47 @@
+id: edge_online_revocation_checks_must_be_performed
+title: Online revocation checks must be performed.
+discussion: |-
+  If you enable this policy, Microsoft Edge will perform soft-fail, online OCSP/CRL checks. "Soft fail" means that if the revocation server can't be reached, the certificate will be considered valid.
+
+  If you disable the policy or don't configure it, Microsoft Edge won't perform online revocation checks.
+references:
+  nist:
+    800-53r5:
+    - IA-5
+  disa:
+    cci:
+    - CCI-000185
+    disa_stig:
+    - EDGE-00-000030
+    srg:
+    - SRG-APP-000175
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('EnableOnlineRevocationChecks').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - EnableOnlineRevocationChecks: true

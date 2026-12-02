@@ -1,0 +1,42 @@
+id: edge_enforce_bing_safesearch
+title: Enforce Bing SafeSearch
+discussion: |-
+  This policy setting ensures that web search results with Bing are presented with the SafeSearch settings that can be specified in this setting.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.113 (level 2)
+      macos_15:
+      - 1.113 (level 2)
+      macos_14:
+      - 1.113 (level 2)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('ForceBingSafeSearch').js
+          EOS
+        result:
+          string: '1'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - ForceBingSafeSearch: 1

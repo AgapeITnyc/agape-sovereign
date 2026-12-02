@@ -1,0 +1,64 @@
+id: edge_enable_deleting_browser_and_download_history
+title: Enable deleting browser and download history
+discussion: |-
+  This policy controls whether users can delete browser and download history for Microsoft Edge.
+
+  **Note:** Even when this policy is `Disabled`, the browsing and download history isn't guaranteed to be retained. Users can edit or delete the history database files directly, and the browser itself may remove (based on expiration period) or archive any or all history items at any time.
+references:
+  nist:
+    800-53r5:
+    - AU-10
+  cis:
+    benchmark:
+      macos_26:
+      - 1.95 (level 1)
+      macos_15:
+      - 1.95 (level 1)
+      macos_14:
+      - 1.95 (level 1)
+    controls_v8:
+    - '4.8'
+  disa:
+    cci:
+    - CCI-000166
+    disa_stig:
+    - EDGE-00-000033
+    srg:
+    - SRG-APP-000080
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('AllowDeletingBrowserHistory').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - AllowDeletingBrowserHistory: false

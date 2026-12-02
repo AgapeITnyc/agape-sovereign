@@ -1,0 +1,46 @@
+id: chrome_default_window_management_permissions_setting
+title: Default Window Management permissions setting
+discussion: |-
+  This setting can automatically deny access to the window management permissions by sites. It can be configured to either:
+
+  - Disabled (2): Does not allow access to the Window Management permission by any site
+  - Enabled (3): A site must ask the user any time it wants to access the Window Management permission.
+
+  If the value for `DefaultWindowManagementSetting` is not changed from the default, it will behave as if it is enabled. `WindowManagementAllowedForUrls` or `WindowManagementBlockedForUrls` will override this setting for any site that matches the configured URL patterns.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.2.16 (level 2)
+      macos_15:
+      - 2.2.16 (level 2)
+      macos_14:
+      - 2.2.16 (level 2)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('DefaultWindowManagementSetting').js
+          EOS
+        result:
+          string: '2'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - DefaultWindowManagementSetting: 2

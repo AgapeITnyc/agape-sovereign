@@ -1,0 +1,63 @@
+id: edge_configure_inprivate_mode_availability
+title: Configure InPrivate mode availability
+discussion: |-
+  This policy setting controls whether Edge InPrivate mode is available or even forced for the user.
+
+references:
+  nist:
+    800-53r5:
+    - AU-10
+  cis:
+    benchmark:
+      macos_26:
+      - 1.70 (level 1)
+      macos_15:
+      - 1.70 (level 1)
+      macos_14:
+      - 1.70 (level 1)
+    controls_v8:
+    - '4.8'
+  disa:
+    cci:
+    - CCI-000166
+    disa_stig:
+    - EDGE-00-000005
+    srg:
+    - SRG-APP-000080
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('InPrivateModeAvailability').js
+          EOS
+        result:
+          string: '1'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - InPrivateModeAvailability: 1

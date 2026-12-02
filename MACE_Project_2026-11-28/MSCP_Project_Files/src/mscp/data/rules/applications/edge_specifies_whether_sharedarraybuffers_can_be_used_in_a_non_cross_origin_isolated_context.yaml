@@ -1,0 +1,45 @@
+id: edge_specifies_whether_sharedarraybuffers_can_be_used_in_a_non_cross_origin_isolated_context
+title: Specifies whether SharedArrayBuffers can be used in a non cross-origin-isolated context
+discussion: |-
+  This policy setting specifies whether SharedArrayBuffers can be used in a non-cross-origin-isolated context. A SharedArrayBuffer is a binary data buffer that can be used to create views on shared memory. SharedArrayBuffers have a memory access vulnerability in several popular CPUs.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.128 (level 1)
+      macos_15:
+      - 1.128 (level 1)
+      macos_14:
+      - 1.128 (level 1)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('SharedArrayBufferUnrestrictedAccessAllowed').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - SharedArrayBufferUnrestrictedAccessAllowed: false

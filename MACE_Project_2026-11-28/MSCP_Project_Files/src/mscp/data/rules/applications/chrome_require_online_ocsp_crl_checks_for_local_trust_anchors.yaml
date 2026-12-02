@@ -1,0 +1,44 @@
+id: chrome_require_online_ocsp_crl_checks_for_local_trust_anchors
+title: Require online OCSP/CRL checks for local trust anchors
+discussion: |-
+  Google Chrome performs revocation checking for server certificates that successfully validate and are signed by locally-installed CA certificates. If Google Chrome is unable to obtain revocation status information, such certificates will be treated as revoked ('hard-fail').
+
+  `Disabled`: Google Chrome uses existing online revocation-checking settings.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.70 (level 2)
+      macos_15:
+      - 2.70 (level 2)
+      macos_14:
+      - 2.70 (level 2)
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('RequireOnlineRevocationChecksForLocalAnchors').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- chrome
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - RequireOnlineRevocationChecksForLocalAnchors: true

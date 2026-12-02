@@ -1,0 +1,34 @@
+id: firefox_the_installed_version_of_firefox_must_be_supported
+title: The installed version of Firefox must be supported.
+discussion: Using versions of an application that are not supported by the vendor
+  is not permitted. Vendors respond to security flaws with updates and patches. These
+  updates are not available for unsupported versions, which can leave the application
+  vulnerable to attack.
+references:
+  nist:
+    800-53r5:
+    - SI-2
+  disa:
+    cci:
+    - CCI-002605
+    disa_stig:
+    - FFOX-00-000001
+    srg:
+    - SRG-APP-000456
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: high
+    '15.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: high
+    '14.0':
+      benchmarks:
+      - name: firefox_stig
+        severity: high
+    introduced: ''
+tags:
+- firefox

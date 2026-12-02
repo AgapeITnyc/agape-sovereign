@@ -1,0 +1,45 @@
+id: edge_text_prediction_enabled_by_default
+title: Text prediction enabled by default
+discussion: |-
+  This policy setting controls whether text predictions will be provided for eligible text fields. The Microsoft Turing service uses natural language processing to generate predictions for long-form editable text fields on web pages.
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.134 (level 2)
+      macos_15:
+      - 1.134 (level 2)
+      macos_14:
+      - 1.134 (level 2)
+    controls_v8:
+    - '4.8'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('TextPredictionEnabled').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - TextPredictionEnabled: false

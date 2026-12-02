@@ -1,0 +1,63 @@
+id: edge_prevent_bypassing_of_microsoft_defender_smartscreen_warnings_about_downloads
+title: Prevent bypassing of Microsoft Defender SmartScreen warnings about downloads
+discussion: |-
+  This policy setting controls whether users may override Microsoft Defender SmartScreen warnings regarding downloads that are unverified.
+
+references:
+  nist:
+    800-53r5:
+    - MA-3
+  cis:
+    benchmark:
+      macos_26:
+      - 1.31.6 (level 1)
+      macos_15:
+      - 1.31.6 (level 1)
+      macos_14:
+      - 1.31.6 (level 1)
+    controls_v8:
+    - '10.5'
+  disa:
+    cci:
+    - CCI-000870
+    disa_stig:
+    - EDGE-00-000003
+    srg:
+    - SRG-APP-000073
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: edge_stig
+        severity: medium
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.microsoft.Edge')\
+          .objectForKey('PreventSmartScreenPromptOverrideForFiles').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- edge
+- cisv8
+mobileconfig_info:
+- PayloadType: com.microsoft.Edge
+  PayloadContent:
+  - PreventSmartScreenPromptOverrideForFiles: true

@@ -1,0 +1,50 @@
+id: chrome_allow_or_deny_video_capture
+title: Allow or deny video capture
+discussion: |-
+  This setting allows administrators to set whether the end-user is prompted for access to video capture devices.
+
+  - `Disabled` (0): Turns off prompts and video capture will only work for URLs configured in the _VideoCaptureAllowedUrls_ list.
+  - `Enabled` (1): With the exception of URLs set in the _VideoCaptureAllowedUrls_ list, users get prompted for video capture access.
+
+  **NOTE:** The setting affects all video input (not just the built-in camera).
+
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 2.86 (level 2)
+      macos_15:
+      - 2.86 (level 2)
+      macos_14:
+      - 2.86 (level 2)
+    controls_v8:
+    - '9.2'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('com.google.Chrome')\
+          .objectForKey('VideoCaptureAllowed').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- chrome
+- cisv8
+mobileconfig_info:
+- PayloadType: com.google.Chrome
+  PayloadContent:
+  - VideoCaptureAllowed: false

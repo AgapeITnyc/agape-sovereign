@@ -1,0 +1,9 @@
+{% if format == "markdown" %}
+## {{ profile.section }}
+
+{{ profile.description | asciidoc_to_markdown | trim }}
+
+{% for rule in profile.rules %}
+{% include "markdown/rule.md.jinja" %}
+{% endfor %}
+{% endif %}

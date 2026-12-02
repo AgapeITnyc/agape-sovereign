@@ -1,0 +1,62 @@
+id: firefox_disable_developer_tools
+title: Disable Developer Tools
+discussion: |-
+  This setting configures whether development tools are available to the user. Firefox Developer Tools is a set of web developer tools built into Firefox that can be used to examine, edit, and debug HTML, CSS, and JavaScript.
+
+references:
+  nist:
+    800-53r5:
+    - SI-11
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.26 (level 1)
+      macos_15:
+      - 1.1.26 (level 1)
+      macos_14:
+      - 1.1.26 (level 1)
+    controls_v8:
+    - '4.8'
+  disa:
+    cci:
+    - CCI-001312
+    disa_stig:
+    - FFOX-00-000015
+    srg:
+    - SRG-APP-000266
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: low
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: low
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+      - name: firefox_stig
+        severity: low
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('DisableDeveloperTools').js
+          EOS
+        result:
+          string: 'true'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - DisableDeveloperTools: true

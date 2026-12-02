@@ -1,0 +1,49 @@
+id: firefox_allow_add_on_installs_from_websites
+title: Allow add-on installs from websites
+discussion: |-
+  This policy setting configures the ability for websites to automatically install add-ons without an allow list.
+
+  **Note:** If this setting is enabled, an allow list will be needed for approved add-ons.
+references:
+  nist: {}
+  cis:
+    benchmark:
+      macos_26:
+      - 1.1.1.1 (level 1)
+      macos_15:
+      - 1.1.1.1 (level 1)
+      macos_14:
+      - 1.1.1.1 (level 1)
+    controls_v8:
+    - '9.4'
+platforms:
+  macOS:
+    '26.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '15.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    '14.0':
+      benchmarks:
+      - name: cis_lvl1
+      - name: cis_lvl2
+    enforcement_info:
+      check:
+        shell: |-
+          /usr/bin/osascript -l JavaScript << EOS
+          $.NSUserDefaults.alloc.initWithSuiteName('org.mozilla.firefox').objectForKey('InstallAddonsPermission').objectForKey('Default').js
+          EOS
+        result:
+          string: 'false'
+    introduced: ''
+tags:
+- firefox
+- cisv8
+mobileconfig_info:
+- PayloadType: org.mozilla.firefox
+  PayloadContent:
+  - InstallAddonsPermission:
+      Default: false
