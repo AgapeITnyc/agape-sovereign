@@ -94,12 +94,14 @@ function makeColRef(prefix: string): any {
   };
 }
 
-vi.mock('firebase-admin/app', () => ({
+const appMock = () => ({
   initializeApp: vi.fn(),
   getApps: vi.fn(() => [{ name: '[DEFAULT]' }]),
-}));
+});
+vi.mock('firebase-admin/app', appMock);
+vi.mock('../functions/node_modules/firebase-admin/lib/app/index.js', appMock);
 
-vi.mock('firebase-admin/firestore', () => ({
+const firestoreMock = () => ({
   getFirestore: vi.fn(() => ({
     collection: (name: string) => makeColRef(name),
     collectionGroup: (sub: string) => ({
@@ -131,9 +133,11 @@ vi.mock('firebase-admin/firestore', () => ({
   FieldValue: {
     serverTimestamp: vi.fn(() => new Date().toISOString()),
   },
-}));
+});
+vi.mock('firebase-admin/firestore', firestoreMock);
+vi.mock('../functions/node_modules/firebase-admin/lib/firestore/index.js', firestoreMock);
 
-vi.mock('firebase-admin/auth', () => ({
+const authMock = () => ({
   getAuth: vi.fn(() => ({
     async verifyIdToken(token: string) {
       const decoded = tokens.get(token);
@@ -164,17 +168,23 @@ vi.mock('firebase-admin/auth', () => ({
       return `custom-token::${uid}::${JSON.stringify(claims)}`;
     },
   })),
-}));
+});
+vi.mock('firebase-admin/auth', authMock);
+vi.mock('../functions/node_modules/firebase-admin/lib/auth/index.js', authMock);
 
-vi.mock('firebase-admin/app-check', () => ({
+const appCheckMock = () => ({
   getAppCheck: vi.fn(() => ({ verifyToken: vi.fn() })),
-}));
+});
+vi.mock('firebase-admin/app-check', appCheckMock);
+vi.mock('../functions/node_modules/firebase-admin/lib/app-check/index.js', appCheckMock);
 
-vi.mock('@google-cloud/error-reporting', () => ({
+const errorReportingMock = () => ({
   ErrorReporting: vi.fn().mockImplementation(function (this: any) {
     this.report = vi.fn();
   }),
-}));
+});
+vi.mock('@google-cloud/error-reporting', errorReportingMock);
+vi.mock('../functions/node_modules/@google-cloud/error-reporting/build/src/index.js', errorReportingMock);
 
 // Import after mocks
 import { authApp, createCustomTokenWithAdminClaim } from '../functions/src/auth';
@@ -246,6 +256,30 @@ describe('Runtime Auth Protocol & Security Verification', () => {
     const cookieHeader = setCookies.map((c) => c.split(';')[0]).filter(Boolean).join('; ');
     return { csrfToken: data.csrfToken, cookieHeader };
   }
+
+  it('enforces Bearer token auth on GET /passkeys', async () => {
+    const unauth = await fetch(`${baseUrl}/api/auth/passkeys`, {
+      headers: { Origin: ORIGIN, 'User-Agent': 'vitest' },
+    });
+    expect(unauth.status).toBe(401);
+
+    store.set('users/victim-uid/passkeyCredentials/cred-abc', {
+      credentialID: 'cred-abc',
+      label: 'MacBook Touch ID',
+      transports: ['internal'],
+    });
+    const authed = await fetch(`${baseUrl}/api/auth/passkeys`, {
+      headers: {
+        Origin: ORIGIN,
+        Authorization: 'Bearer victim-token',
+        'User-Agent': 'vitest',
+      },
+    });
+    expect(authed.status).toBe(200);
+    const data = (await authed.json()) as { passkeys: Array<{ credentialID: string }> };
+    expect(data.passkeys).toHaveLength(1);
+    expect(data.passkeys[0].credentialID).toBe('cred-abc');
+  });
 
   it('blocks state-changing requests from untrusted or missing Origin', async () => {
     const { csrfToken, cookieHeader } = await fetchCsrf();
@@ -412,30 +446,6 @@ describe('Runtime Auth Protocol & Security Verification', () => {
     await createCustomTokenWithAdminClaim('attacker-uid');
     expect(customTokensCreated[0].claims).toEqual({ authMethod: 'passkey', admin: true });
     expect(customTokensCreated[1].claims).toEqual({ authMethod: 'passkey' });
-  });
-
-  it('enforces Bearer token auth on GET /passkeys', async () => {
-    const unauth = await fetch(`${baseUrl}/api/auth/passkeys`, {
-      headers: { Origin: ORIGIN, 'User-Agent': 'vitest' },
-    });
-    expect(unauth.status).toBe(401);
-
-    store.set('users/victim-uid/passkeyCredentials/cred-abc', {
-      credentialID: 'cred-abc',
-      label: 'MacBook Touch ID',
-      transports: ['internal'],
-    });
-    const authed = await fetch(`${baseUrl}/api/auth/passkeys`, {
-      headers: {
-        Origin: ORIGIN,
-        Authorization: 'Bearer victim-token',
-        'User-Agent': 'vitest',
-      },
-    });
-    expect(authed.status).toBe(200);
-    const data = (await authed.json()) as { passkeys: Array<{ credentialID: string }> };
-    expect(data.passkeys).toHaveLength(1);
-    expect(data.passkeys[0].credentialID).toBe('cred-abc');
   });
 
   it('verifies zero-knowledge AES-256-GCM DEK wrapping, sealing, and tamper rejection', async () => {

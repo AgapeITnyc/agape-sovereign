@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.authApi = void 0;
+exports.authApi = exports.authApp = void 0;
 exports.normalizeEmail = normalizeEmail;
 exports.rpIdForOrigin = rpIdForOrigin;
 exports.createCustomTokenWithAdminClaim = createCustomTokenWithAdminClaim;
@@ -107,12 +107,12 @@ if (isProductionEnv && !configuredCookieSecret) {
         "per-instance cookie secret. Set it with: " +
         "firebase functions:secrets:set PASSKEY_COOKIE_SECRET");
 }
-const authApp = (0, express_1.default)();
+exports.authApp = (0, express_1.default)();
 const corsOrigins = ALLOWED_ORIGINS.filter((o) => o.startsWith("http"));
 const isProduction = process.env.NODE_ENV === "production" ||
     process.env.K_SERVICE !== undefined ||
     process.env.FUNCTION_TARGET !== undefined;
-authApp.use((0, cors_1.default)({
+exports.authApp.use((0, cors_1.default)({
     origin: (origin, callback) => {
         // Allow non-browser / same-origin proxy calls with no Origin header
         if (!origin) {
@@ -145,7 +145,7 @@ authApp.use((0, cors_1.default)({
     },
     credentials: true,
 }));
-authApp.use(express_1.default.json({ limit: "256kb" }));
+exports.authApp.use(express_1.default.json({ limit: "256kb" }));
 // COOKIE_SECRET is always a non-empty string (configured secret,
 // ephemeral per-instance secret, or the dev-only constant off-prod).
 // CodeQL js/missing-csrf-protection: FALSE POSITIVE for dismissal in
@@ -155,7 +155,7 @@ authApp.use(express_1.default.json({ limit: "256kb" }));
 // guard — plus origin-bound WebAuthn assertions on every ceremony.
 // GitHub's default-setup CodeQL model does not yet recognise the
 // csrf-csrf package, so the query still fires on this line.
-authApp.use((0, cookie_parser_1.default)(COOKIE_SECRET));
+exports.authApp.use((0, cookie_parser_1.default)(COOKIE_SECRET));
 /**
  * Double-submit-cookie CSRF protection (csrf-csrf), layered with the
  * SameSite=Strict __session cookie and the Origin allowlist guard.
@@ -179,7 +179,7 @@ const { doubleCsrfProtection, generateCsrfToken } = (0, csrf_csrf_1.doubleCsrf)(
     errorConfig: { statusCode: 403, message: "Invalid CSRF token", code: "EBADCSRFTOKEN" },
 });
 // Security headers with helmet
-authApp.use((0, helmet_1.default)({
+exports.authApp.use((0, helmet_1.default)({
     contentSecurityPolicy: false, // Disabled for WebAuthn compatibility
     hsts: {
         maxAge: 31536000,
@@ -207,7 +207,7 @@ const strictLimiter = (0, express_rate_limit_1.rateLimit)({
     legacyHeaders: false,
 });
 // Firebase App Check verification (opt-in via env)
-authApp.use(async (req, res, next) => {
+exports.authApp.use(async (req, res, next) => {
     if (process.env.RECAPTCHA_ENABLED !== "true")
         return next();
     const appCheckToken = req.header("X-Firebase-AppCheck");
@@ -1078,7 +1078,7 @@ router.delete("/passkeys/:credentialId", strictLimiter, async (req, res) => {
  * against the Origin allowlist, and CSRF token endpoints are registered
  * before doubleCsrfProtection.
  */
-authApp.use((req, res, next) => {
+exports.authApp.use((req, res, next) => {
     if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") {
         next();
         return;
@@ -1091,17 +1091,17 @@ authApp.use((req, res, next) => {
     next();
 });
 // CSRF token issuer (GET is exempt from doubleCsrfProtection).
-authApp.get("/api/auth/csrf-token", (req, res) => {
+exports.authApp.get("/api/auth/csrf-token", (req, res) => {
     res.json({ csrfToken: generateCsrfToken(req, res) });
 });
-authApp.get("/csrf-token", (req, res) => {
+exports.authApp.get("/csrf-token", (req, res) => {
     res.json({ csrfToken: generateCsrfToken(req, res) });
 });
 // Mount router at / (direct URL) and /api/auth (Hosting rewrite)
-authApp.use("/", router);
-authApp.use("/api/auth", router);
+exports.authApp.use("/", router);
+exports.authApp.use("/api/auth", router);
 // JSON error shape for CSRF rejections (Express would default to HTML).
-authApp.use((err, _req, res, next) => {
+exports.authApp.use((err, _req, res, next) => {
     if (err && err.code === "EBADCSRFTOKEN") {
         res.status(403).json({ error: "Invalid CSRF token" });
         return;
@@ -1114,5 +1114,5 @@ exports.authApi = (0, https_1.onRequest)({
     memory: "256MiB",
     invoker: "public",
     serviceAccount: "firebase-adminsdk-fbsvc@agape-sovereign.iam.gserviceaccount.com",
-}, authApp);
+}, exports.authApp);
 //# sourceMappingURL=auth.js.map
