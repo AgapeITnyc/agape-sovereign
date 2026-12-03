@@ -10,6 +10,27 @@
           "X-API-Key": "{env:MCP_API_KEY}"
         }
       }
+    },
+    "firebase": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "firebase-tools@14.15.2",
+        "experimental:mcp"
+      ]
+    },
+    "data-lineage-mcp": {
+      "type": "remote",
+      "url": "https://datalineage.googleapis.com/mcp"
+    },
+    "bigquery-mcp": {
+      "type": "remote",
+      "url": "https://bigquery.googleapis.com/mcp"
+    },
+    "agent-platform-mcp": {
+      "type": "remote",
+      "url": "https://aiplatform.googleapis.com/mcp/generate"
     }
   }
 }
