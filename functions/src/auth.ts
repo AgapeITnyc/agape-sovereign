@@ -124,7 +124,7 @@ if (isProductionEnv && !configuredCookieSecret) {
   );
 }
 
-const authApp = express();
+export const authApp = express();
 
 const corsOrigins = ALLOWED_ORIGINS.filter((o) => o.startsWith("http"));
 const isProduction = process.env.NODE_ENV === "production" ||
