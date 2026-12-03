@@ -77,6 +77,34 @@ async function csrfHeaders(forceFresh = false): Promise<Record<string, string>> 
 }
 
 /**
+ * POST JSON with CSRF token, automatically refreshing and retrying once on 403
+ * in case the server rotated its ephemeral cookie secret.
+ */
+async function postWithCsrf(
+  path: string,
+  body: Record<string, unknown>,
+  extraHeaders: Record<string, string> = {},
+): Promise<Response> {
+  const send = async (forceFresh: boolean) =>
+    fetch(`${BASE}${path}`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(await csrfHeaders(forceFresh)),
+        ...extraHeaders,
+      },
+      body: JSON.stringify(body),
+    });
+
+  let res = await send(false);
+  if (res.status === 403) {
+    res = await send(true);
+  }
+  return res;
+}
+
+/**
  * Error messages for different failure scenarios — honest, user-friendly messages
  */
 export const PASSKEY_ERRORS = {
@@ -133,12 +161,7 @@ export class PasskeyService {
     let optionsRes: Response;
 
     try {
-      optionsRes = await fetch(`${BASE}/login-options`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json', ...(await csrfHeaders()) },
-        body: JSON.stringify({ email: normalizedEmail }),
-      });
+      optionsRes = await postWithCsrf('/login-options', { email: normalizedEmail });
     } catch (err) {
       // Network error — honest failure, never fake success
       throw new Error(PASSKEY_ERRORS.BACKEND_DOWN);
@@ -176,16 +199,11 @@ export class PasskeyService {
     }
 
     // Send the assertion back for verification
-    const verifyRes = await fetch(`${BASE}/verify-login`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(await csrfHeaders()),
-        ...(normalizedEmail ? { 'X-Passkey-Email': normalizedEmail } : {}),
-      },
-      body: JSON.stringify({ ...assertion, email: normalizedEmail }),
-    });
+    const verifyRes = await postWithCsrf(
+      '/verify-login',
+      { ...assertion, email: normalizedEmail },
+      normalizedEmail ? { 'X-Passkey-Email': normalizedEmail } : {},
+    );
 
     if (!verifyRes.ok) {
       const errData = await verifyRes.json().catch(() => ({}));
@@ -217,22 +235,21 @@ export class PasskeyService {
    * @param email User's email address — must be valid and not empty
    * @returns Promise<PasskeyResult> resolves on success with user info & token
    */
-  static async register(email: string, label?: string): Promise<PasskeyResult> {
+  static async register(email: string, label?: string, idToken?: string): Promise<PasskeyResult> {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) {
       throw new Error('Enter your email first so the passkey can be bound to it.');
     }
 
+    const authHeaders: Record<string, string> = idToken
+      ? { Authorization: `Bearer ${idToken}` }
+      : {};
+
     try {
       // Fetch registration options from backend
       let optionsRes: Response;
       try {
-        optionsRes = await fetch(`${BASE}/register-options`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json', ...(await csrfHeaders()) },
-          body: JSON.stringify({ email: normalizedEmail }),
-        });
+        optionsRes = await postWithCsrf('/register-options', { email: normalizedEmail }, authHeaders);
       } catch (err) {
         throw new Error(PASSKEY_ERRORS.BACKEND_DOWN);
       }
@@ -269,16 +286,15 @@ export class PasskeyService {
       }
 
       // Send the attestation result for verification
-      const verifyRes = await fetch(`${BASE}/verify-registration`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json', ...(await csrfHeaders()) },
-        body: JSON.stringify({
+      const verifyRes = await postWithCsrf(
+        '/verify-registration',
+        {
           ...attestation,
           email: normalizedEmail,
           ...(label?.trim() ? { label: label.trim() } : {}),
-        }),
-      });
+        },
+        authHeaders,
+      );
 
       if (!verifyRes.ok) {
         const errData = await verifyRes.json().catch(() => ({}));

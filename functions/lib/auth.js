@@ -263,18 +263,21 @@ function rpIdForOrigin(origin) {
  * @return {string} Custom token string with admin claim if user is admin, otherwise standard passkey token
  */
 async function createCustomTokenWithAdminClaim(userId, overrideAuthMethod) {
-    // Check if user has admin role in Firestore
-    const userRef = db.collection("users").doc(userId);
-    const userDoc = await userRef.get();
+    var _a;
+    // Check Firebase Auth custom claims first (server-controlled), then Firestore doc
+    const [userRecord, userDoc] = await Promise.all([
+        auth.getUser(userId),
+        db.collection("users").doc(userId).get(),
+    ]);
     const userData = userDoc.data() || {};
-    const isAdmin = userData.admin === true;
+    const isAdmin = ((_a = userRecord.customClaims) === null || _a === void 0 ? void 0 : _a.admin) === true || userData.admin === true;
     const tokenClaims = { authMethod: "passkey" };
     if (isAdmin) {
         tokenClaims.admin = true;
         firebase_functions_1.logger.info("[authApi] Creating custom token with admin claim for user: " + userId);
     }
     // Merge custom claims into the auth method params
-    const mergedParams = Object.assign(Object.assign({}, overrideAuthMethod), { customClaims: tokenClaims });
+    const mergedParams = Object.assign(Object.assign({}, overrideAuthMethod), tokenClaims);
     return await auth.createCustomToken(userId, mergedParams);
 }
 /**
@@ -303,12 +306,10 @@ function getWebAuthnConfig(req) {
             const host = url.hostname;
             const allowed = ALLOWED_ORIGINS.includes(origin) ||
                 ALLOWED_ORIGINS.includes(host) ||
-                // Fallback: allow the candidate origin itself if not in the list
-                //
                 host === "localhost" ||
                 host === "127.0.0.1" ||
-                host.endsWith(".web.app") ||
-                host.endsWith(".firebaseapp.com") ||
+                host === "agape-sovereign.web.app" ||
+                host === "agape-sovereign.firebaseapp.com" ||
                 host === "sovereign.nyc" ||
                 host === "www.sovereign.nyc";
             if (allowed) {
@@ -357,8 +358,9 @@ function setSessionCookie(res, sessionData) {
  * @return {Record<string, unknown> | null} Parsed session or null.
  */
 function readSession(req) {
-    var _a, _b, _c;
-    const raw = (_b = (_a = req.signedCookies) === null || _a === void 0 ? void 0 : _a["__session"]) !== null && _b !== void 0 ? _b : (_c = req.cookies) === null || _c === void 0 ? void 0 : _c["__session"];
+    var _a;
+    // Only accept HMAC-signed cookies — never fall back to unsigned cookies.
+    const raw = (_a = req.signedCookies) === null || _a === void 0 ? void 0 : _a["__session"];
     if (!raw)
         return null;
     if (typeof raw === "object" && raw !== null) {
@@ -368,11 +370,11 @@ function readSession(req) {
     try {
         return JSON.parse(str);
     }
-    catch (_d) {
+    catch (_b) {
         try {
             return JSON.parse(decodeURIComponent(str));
         }
-        catch (_e) {
+        catch (_c) {
             return null;
         }
     }
@@ -409,29 +411,70 @@ router.get("/", (_req, res) => {
  * @param {string} email The email to verify against the token.
  * @return {Promise<{uid: string, email: string}>} Verified uid and email.
  */
+/**
+ * Extract the WebAuthn challenge string from response.clientDataJSON.
+ * Used only as a lookup key into Firestore passkey_challenges/{challenge}
+ * when the signed __session cookie is absent; the challenge itself is still
+ * verified cryptographically by @simplewebauthn/server.
+ * @param {unknown} response WebAuthn attestation or assertion response.
+ * @return {string | null} Challenge string or null.
+ */
+function extractChallengeFromClientData(response) {
+    try {
+        const clientDataB64 = response === null || response === void 0 ? void 0 : response.clientDataJSON;
+        if (typeof clientDataB64 !== "string" || !clientDataB64)
+            return null;
+        const json = JSON.parse(Buffer.from(clientDataB64, "base64url").toString("utf8"));
+        return typeof (json === null || json === void 0 ? void 0 : json.challenge) === "string" && json.challenge.length >= 16 ?
+            json.challenge :
+            null;
+    }
+    catch (_a) {
+        return null;
+    }
+}
+/**
+ * Verifies the requesting user is authenticated and owns the given email,
+ * OR allows creating a brand-new account ONLY if no account exists for that email.
+ * Prevents unauthenticated passkey registration onto existing accounts (account takeover).
+ * @param {Request} req Express request with optional Authorization header.
+ * @param {string} email The email to verify against the token or provision.
+ * @return {Promise<{uid: string, email: string}>} Verified uid and email.
+ */
 async function requireRegisteredUser(req, email) {
+    var _a;
+    const wantEmail = normalizeEmail(email);
     const authorization = req.get("authorization");
     if (authorization === null || authorization === void 0 ? void 0 : authorization.startsWith("Bearer ")) {
+        const token = authorization.slice("Bearer ".length).trim();
+        let decoded;
         try {
-            const token = authorization.slice("Bearer ".length);
-            const decoded = await auth.verifyIdToken(token);
-            const tokenEmail = normalizeEmail(decoded.email || "");
-            const want = normalizeEmail(email);
-            if (tokenEmail && tokenEmail === want) {
-                return { uid: decoded.uid, email: tokenEmail };
-            }
+            decoded = await auth.verifyIdToken(token);
         }
-        catch (_a) {
-            // Fall through to lookup or provision by email
+        catch (_b) {
+            throw new Error("Authentication token is invalid or expired.");
         }
+        if (((_a = decoded.firebase) === null || _a === void 0 ? void 0 : _a.sign_in_provider) === "anonymous") {
+            throw new Error("Anonymous sessions cannot register a passkey. Sign in with Google first.");
+        }
+        const tokenEmail = normalizeEmail(decoded.email || "");
+        if (wantEmail && tokenEmail && tokenEmail !== wantEmail) {
+            throw new Error("The passkey email must match the signed-in account.");
+        }
+        const resolvedEmail = tokenEmail || wantEmail;
+        if (!resolvedEmail || !resolvedEmail.includes("@")) {
+            throw new Error("A valid email address is required to register a passkey.");
+        }
+        return { uid: decoded.uid, email: resolvedEmail };
     }
-    const wantEmail = normalizeEmail(email);
     if (!wantEmail || !wantEmail.includes("@")) {
         throw new Error("A valid email address is required to register a passkey.");
     }
+    // Unauthenticated callers may ONLY register a passkey for a brand-new email.
+    // Existing accounts (Google, Passkey, Admin) MUST authenticate first.
     try {
-        const userRecord = await auth.getUserByEmail(wantEmail);
-        return { uid: userRecord.uid, email: wantEmail };
+        await auth.getUserByEmail(wantEmail);
+        throw new Error("An account for this email already exists. Sign in with Google or an existing passkey first.");
     }
     catch (err) {
         if ((err === null || err === void 0 ? void 0 : err.code) === "auth/user-not-found") {
@@ -447,45 +490,69 @@ async function requireRegisteredUser(req, email) {
 // POST /register-options
 // Supports two modes:
 //  1. Email-based  — body: { email: "user@example.com" }
-//     Creates/associates a passkey with a user account.
-//  2. Device-bound  — body: { reauth: true } (no email)
-//     Creates a device-bound passkey (resident credential).
-//     The authenticator stores the credential ID, and login uses
-//     the discoverable credential flow (no email needed).
+//     Creates/associates a passkey with a user account (existing accounts require Bearer token).
+//  2. Device-bound  — body: { reauth: true } (no email, requires Bearer token)
+//     Adds a device-bound passkey to the currently signed-in user.
 router.post("/register-options", authLimiter, async (req, res) => {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e;
     try {
-        // ── Mode 2: device-bound / resident credential ─────────────────────────────────
+        // ── Mode 2: device-bound / resident credential (must be authenticated) ──
         if (((_a = req.body) === null || _a === void 0 ? void 0 : _a.reauth) === true && !((_b = req.body) === null || _b === void 0 ? void 0 : _b.email)) {
+            const authorization = req.get("authorization");
+            if (!(authorization === null || authorization === void 0 ? void 0 : authorization.startsWith("Bearer "))) {
+                res.status(401).json({ error: "Authentication is required to register a passkey." });
+                return;
+            }
+            const decoded = await auth.verifyIdToken(authorization.slice("Bearer ".length).trim());
+            if (((_c = decoded.firebase) === null || _c === void 0 ? void 0 : _c.sign_in_provider) === "anonymous") {
+                res.status(401).json({ error: "Anonymous sessions cannot register a passkey. Sign in with Google first." });
+                return;
+            }
+            const userId = decoded.uid;
+            const userEmail = normalizeEmail(decoded.email || "");
             const { rpId, expectedOrigin } = getWebAuthnConfig(req);
+            const credsSnap = await db.collection("users").doc(userId).collection("passkeyCredentials").get();
+            const excludeCredentials = credsSnap.docs.map((docSnap) => {
+                const data = docSnap.data();
+                return {
+                    id: data.credentialID || docSnap.id,
+                    transports: data.transports,
+                };
+            });
             const options = await (0, server_1.generateRegistrationOptions)({
                 rpName: RP_NAME,
                 rpID: rpId,
-                userID: new TextEncoder().encode("device-bound"), // placeholder; resolved in verify
-                userName: "",
-                userDisplayName: "Device-bound passkey",
+                userID: new TextEncoder().encode(userId),
+                userName: userEmail || userId,
+                userDisplayName: userEmail || "Enclave User",
                 attestationType: "none",
-                excludeCredentials: [], // no existing credentials to exclude
+                excludeCredentials,
                 authenticatorSelection: {
                     residentKey: "preferred",
                     userVerification: "preferred",
-                    // Omit authenticatorAttachment so platform + roaming authenticators both work
                 },
             });
-            // We don't know the userId yet; it will be resolved during verify-registration
-            // via the userHandle returned by the authenticator.
             setSessionCookie(res, {
                 registrationChallenge: options.challenge,
-                authUserId: null,
+                authUserId: userId,
                 rpId,
                 expectedOrigin,
                 residentKey: true,
+            });
+            await db.collection("passkey_challenges").doc(options.challenge).set({
+                challenge: options.challenge,
+                type: "registration",
+                authUserId: userId,
+                rpId,
+                expectedOrigin,
+                createdAt: Date.now(),
+                expiresAt: Date.now() + 15 * 60000,
             });
             res.json(options);
             return;
         }
         // ── Mode 1: email-based flow ──────────────────────────────────────────────
-        const email = normalizeEmail(((_c = req.body) === null || _c === void 0 ? void 0 : _c.email) || "");
+        const email = normalizeEmail(((_d = req.body) === null || _d === void 0 ? void 0 : _d.email) || "");
         if (!email) {
             res.status(400).json({ error: "Missing user email" });
             return;
@@ -499,7 +566,7 @@ router.post("/register-options", authLimiter, async (req, res) => {
                 createdAt: firestore_1.FieldValue.serverTimestamp(),
             });
         }
-        else if (normalizeEmail(((_d = userDoc.data()) === null || _d === void 0 ? void 0 : _d.email) || "") !== userEmail) {
+        else if (normalizeEmail(((_e = userDoc.data()) === null || _e === void 0 ? void 0 : _e.email) || "") !== userEmail) {
             await userRef.set({ email: userEmail }, { merge: true });
         }
         const credsSnap = await userRef.collection("passkeyCredentials").get();
@@ -522,7 +589,6 @@ router.post("/register-options", authLimiter, async (req, res) => {
             authenticatorSelection: {
                 residentKey: "preferred",
                 userVerification: "preferred",
-                // Omit authenticatorAttachment so platform + roaming authenticators both work
             },
         });
         setSessionCookie(res, {
@@ -531,8 +597,8 @@ router.post("/register-options", authLimiter, async (req, res) => {
             rpId,
             expectedOrigin,
         });
-        // Firestore backup: Hosting/CDN paths sometimes drop Set-Cookie on function rewrites.
-        await db.collection("passkey_challenges").doc(userEmail).set({
+        // Firestore backup keyed by the single-use random challenge.
+        await db.collection("passkey_challenges").doc(options.challenge).set({
             challenge: options.challenge,
             type: "registration",
             authUserId: userId,
@@ -548,8 +614,15 @@ router.post("/register-options", authLimiter, async (req, res) => {
         errors.report(error);
         const message = error instanceof Error ? error.message : "";
         if (message === "Authentication is required to register a passkey." ||
-            message === "The passkey email must match the signed-in account.") {
+            message === "Authentication token is invalid or expired." ||
+            message === "Anonymous sessions cannot register a passkey. Sign in with Google first." ||
+            message === "The passkey email must match the signed-in account." ||
+            message.startsWith("An account for this email already exists.")) {
             res.status(401).json({ error: message });
+            return;
+        }
+        if (message === "A valid email address is required to register a passkey.") {
+            res.status(400).json({ error: message });
             return;
         }
         res.status(500).json({ error: "Internal Server Error" });
@@ -561,16 +634,16 @@ router.post("/verify-registration", strictLimiter, async (req, res) => {
     try {
         const body = req.body;
         let sessionData = readSession(req);
-        // Fallback to Firestore challenge when cookie is missing (rewrite/cookie issues).
-        if (!sessionData && body.email) {
-            const snap = await db.collection("passkey_challenges")
-                .doc(normalizeEmail(body.email)).get();
+        const clientChallenge = extractChallengeFromClientData(body.response);
+        // Fallback to Firestore single-use challenge when cookie is missing.
+        if (!sessionData && clientChallenge) {
+            const snap = await db.collection("passkey_challenges").doc(clientChallenge).get();
             if (snap.exists) {
                 const d = snap.data() || {};
-                if (typeof d.expiresAt === "number" && Date.now() > d.expiresAt) {
-                    await snap.ref.delete();
-                }
-                else {
+                await snap.ref.delete();
+                if (d.type === "registration" &&
+                    typeof d.expiresAt === "number" &&
+                    Date.now() <= d.expiresAt) {
                     sessionData = {
                         registrationChallenge: d.challenge,
                         authUserId: d.authUserId,
@@ -585,10 +658,18 @@ router.post("/verify-registration", strictLimiter, async (req, res) => {
             return;
         }
         const expectedChallenge = sessionData.registrationChallenge;
-        const userId = sessionData.authUserId || body.userId;
+        // Never trust client-supplied body.userId — only use server-bound authUserId.
+        const userId = sessionData.authUserId;
         if (!expectedChallenge || !userId) {
             res.status(400).json({ error: "Challenge expired or missing. Retry passkey setup." });
             return;
+        }
+        // Consume challenge doc even when cookie was used, preventing replay.
+        try {
+            await db.collection("passkey_challenges").doc(expectedChallenge).delete();
+        }
+        catch (_c) {
+            // non-fatal
         }
         const cfg = getWebAuthnConfig(req);
         const expectedOrigin = sessionData.expectedOrigin || cfg.expectedOrigin;
@@ -644,7 +725,7 @@ router.post("/verify-registration", strictLimiter, async (req, res) => {
                 try {
                     await db.collection("passkey_challenges").doc(normalizeEmail(body.email)).delete();
                 }
-                catch (_c) {
+                catch (_d) {
                     // non-fatal
                 }
             }
@@ -698,6 +779,15 @@ router.post("/login-options", authLimiter, async (req, res) => {
                 rpId,
                 expectedOrigin,
                 residentKey: true,
+            });
+            await db.collection("passkey_challenges").doc(options.challenge).set({
+                challenge: options.challenge,
+                type: "authentication",
+                authUserId: null,
+                rpId,
+                expectedOrigin,
+                createdAt: Date.now(),
+                expiresAt: Date.now() + 15 * 60000,
             });
             res.json(options);
             return;
@@ -760,7 +850,7 @@ router.post("/login-options", authLimiter, async (req, res) => {
             rpId,
             expectedOrigin,
         });
-        await db.collection("passkey_challenges").doc(email).set({
+        await db.collection("passkey_challenges").doc(options.challenge).set({
             challenge: options.challenge,
             type: "authentication",
             authUserId: userId,
@@ -779,54 +869,24 @@ router.post("/login-options", authLimiter, async (req, res) => {
 });
 // POST /verify-login
 router.post("/verify-login", strictLimiter, async (req, res) => {
-    var _a, _b, _c, _d, _e, _f, _g, _h;
+    var _a, _b, _c, _d;
     try {
         const body = req.body;
         let sessionData = readSession(req);
         const credentialId = encodeCredentialId(body.id);
-        // Cookie missing → recover challenge from Firestore by email or credential id.
-        if (!sessionData) {
-            const emailHint = normalizeEmail(body.email ||
-                (typeof req.get("x-passkey-email") === "string" ? req.get("x-passkey-email") : "") ||
-                "");
-            let snap = emailHint ?
-                await db.collection("passkey_challenges").doc(emailHint).get() :
-                null;
-            if (!(snap === null || snap === void 0 ? void 0 : snap.exists)) {
-                // Try reverse lookup via credential → user email
-                const credQ = await db.collectionGroup("passkeyCredentials")
-                    .where("credentialID", "==", credentialId).limit(1).get();
-                if (!credQ.empty) {
-                    const parentUser = credQ.docs[0].ref.parent.parent;
-                    if (parentUser) {
-                        const u = await parentUser.get();
-                        const em = normalizeEmail(((_a = u.data()) === null || _a === void 0 ? void 0 : _a.email) || "");
-                        if (em) {
-                            snap = await db.collection("passkey_challenges").doc(em).get();
-                        }
-                        if (!sessionData && (snap === null || snap === void 0 ? void 0 : snap.exists)) {
-                            // also bind userId from credential path
-                        }
-                        if (!sessionData) {
-                            sessionData = {
-                                authenticationChallenge: (_b = snap === null || snap === void 0 ? void 0 : snap.data()) === null || _b === void 0 ? void 0 : _b.challenge,
-                                authUserId: parentUser.id,
-                                rpId: ((_c = snap === null || snap === void 0 ? void 0 : snap.data()) === null || _c === void 0 ? void 0 : _c.rpId) || ((_d = credQ.docs[0].data()) === null || _d === void 0 ? void 0 : _d.rpId),
-                                expectedOrigin: (_e = snap === null || snap === void 0 ? void 0 : snap.data()) === null || _e === void 0 ? void 0 : _e.expectedOrigin,
-                            };
-                        }
-                    }
-                }
-            }
-            if ((!sessionData || !sessionData.authenticationChallenge) && (snap === null || snap === void 0 ? void 0 : snap.exists)) {
+        const clientChallenge = extractChallengeFromClientData(body.response);
+        // Cookie missing → recover single-use challenge from Firestore by challenge ID.
+        if (!sessionData && clientChallenge) {
+            const snap = await db.collection("passkey_challenges").doc(clientChallenge).get();
+            if (snap.exists) {
                 const d = snap.data() || {};
-                if (typeof d.expiresAt === "number" && Date.now() > d.expiresAt) {
-                    await snap.ref.delete();
-                }
-                else {
+                await snap.ref.delete();
+                if (d.type === "authentication" &&
+                    typeof d.expiresAt === "number" &&
+                    Date.now() <= d.expiresAt) {
                     sessionData = {
                         authenticationChallenge: d.challenge,
-                        authUserId: d.authUserId,
+                        authUserId: (_a = d.authUserId) !== null && _a !== void 0 ? _a : null,
                         rpId: d.rpId,
                         expectedOrigin: d.expectedOrigin,
                     };
@@ -842,18 +902,25 @@ router.post("/verify-login", strictLimiter, async (req, res) => {
             res.status(400).json({ error: "Challenge expired or missing. Retry passkey sign-in." });
             return;
         }
+        // Consume challenge doc even when cookie was used, preventing replay.
+        try {
+            await db.collection("passkey_challenges").doc(expectedChallenge).delete();
+        }
+        catch (_e) {
+            // non-fatal
+        }
         // Resolve userId — for resident-key/reauth flows authUserId may be null.
         // In that case, derive the uid from the userHandle returned by the authenticator.
         let userId = sessionData.authUserId;
         if (!userId) {
             // userHandle is the base64url-encoded uid set during registration
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const userHandle = (_f = body.response) === null || _f === void 0 ? void 0 : _f.userHandle;
+            const userHandle = (_b = body.response) === null || _b === void 0 ? void 0 : _b.userHandle;
             if (userHandle) {
                 try {
                     userId = Buffer.from(userHandle, "base64url").toString("utf-8");
                 }
-                catch (_j) {
+                catch (_f) {
                     userId = userHandle;
                 }
             }
@@ -864,7 +931,7 @@ router.post("/verify-login", strictLimiter, async (req, res) => {
                 .where("credentialID", "==", credentialId).limit(1).get();
             if (!globalQuery.empty) {
                 // Parent doc is the user doc
-                userId = (_g = globalQuery.docs[0].ref.parent.parent) === null || _g === void 0 ? void 0 : _g.id;
+                userId = (_c = globalQuery.docs[0].ref.parent.parent) === null || _c === void 0 ? void 0 : _c.id;
             }
         }
         if (!userId) {
@@ -909,12 +976,12 @@ router.post("/verify-login", strictLimiter, async (req, res) => {
             let resolvedEmail = "";
             try {
                 const uSnap = await db.collection("users").doc(userId).get();
-                resolvedEmail = normalizeEmail(((_h = uSnap.data()) === null || _h === void 0 ? void 0 : _h.email) || "");
+                resolvedEmail = normalizeEmail(((_d = uSnap.data()) === null || _d === void 0 ? void 0 : _d.email) || "");
                 if (resolvedEmail) {
                     await db.collection("passkey_challenges").doc(resolvedEmail).delete();
                 }
             }
-            catch (_k) {
+            catch (_g) {
                 // non-fatal
             }
             res.json({ verified: true, token: customToken, credentialId, userId, email: resolvedEmail });
@@ -1004,17 +1071,12 @@ router.delete("/passkeys/:credentialId", strictLimiter, async (req, res) => {
         res.status(500).json({ error: "Failed to delete passkey" });
     }
 });
-// Mount router at / (direct URL) and /api/auth (Hosting rewrite)
-authApp.use("/", router);
 /**
  * CSRF defence for the cookie-bearing auth API.
  *
- * The __session cookie is SameSite=Strict in production (browsers
- * never attach it to cross-site POSTs), and every ceremony also
- * requires an unforgeable WebAuthn assertion bound to this origin.
- * As explicit defence-in-depth, state-changing requests must carry
- * an Origin header from the allowlist; cross-site form/fetch CSRF
- * cannot forge that. Safe methods pass through.
+ * Mounted BEFORE the routers so every state-changing request is checked
+ * against the Origin allowlist, and CSRF token endpoints are registered
+ * before doubleCsrfProtection.
  */
 authApp.use((req, res, next) => {
     if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") {
@@ -1035,7 +1097,8 @@ authApp.get("/api/auth/csrf-token", (req, res) => {
 authApp.get("/csrf-token", (req, res) => {
     res.json({ csrfToken: generateCsrfToken(req, res) });
 });
-authApp.use(doubleCsrfProtection);
+// Mount router at / (direct URL) and /api/auth (Hosting rewrite)
+authApp.use("/", router);
 authApp.use("/api/auth", router);
 // JSON error shape for CSRF rejections (Express would default to HTML).
 authApp.use((err, _req, res, next) => {

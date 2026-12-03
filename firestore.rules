@@ -1,8 +1,181 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model (Named Database: agape-sovereign)
+    // ===============================================================
+    //
+    // Collection: users/{uid}
+    // Document ID: Firebase Auth UID
+    // Access: Read by owner or admin (custom claim admin == true); writes server-only (Admin SDK).
+    // Fields: Managed exclusively by Cloud Functions Admin SDK (email, role, admin, hasPasskey, etc.)
+    //
+    // Collection: users/{uid}/enclave/{docId}
+    // Document ID: 'keys'
+    // Access: Strictly owner-only (zero-knowledge: even admins cannot read/write).
+    // Fields:
+    //   - passkeyWrap: string (required, 1..16383 chars) - AES-KW/GCM wrapped DEK
+    //   - recoveryCodeWrap: string (required, 1..16383 chars) - Recovery-code wrapped DEK
+    //
+    // Collection: users/{uid}/receipts/{receiptId}
+    // Document ID: sha256Id
+    // Access: Strictly owner-only (zero-knowledge: even admins cannot read/write).
+    // Fields:
+    //   - moduleId: string (required, 1..128 chars, immutable on update)
+    //   - moduleName: string (required, 1..256 chars)
+    //   - sha256Id: string (required, must equal receiptId, 1..128 chars, immutable on update)
+    //   - sovereignId: string (required, 1..256 chars, immutable on update)
+    //   - ciphertext: string (required, 1..65536 chars)
+    //   - iv: string (required, 1..256 chars)
+    //   - fieldKeys: list (required, max 64 items)
+    //   - verification: map (required, allowed keys: status, source, detail, findings, checkedAt)
+    //   - sealedAt: string (required, ISO-8601 date string, 1..64 chars)
+    //   - storage: string (required, 'FIRESTORE+LOCAL' | 'LOCAL_ONLY')
+    //   - attestation: map (optional, max 16 keys)
+    //
+    // Collection: users/{uid}/passkeyCredentials/{credentialId}
+    // Access: Server-only via Admin SDK (clients use /api/auth/passkeys).
+    //
+    // Collection: passkey_challenges/{challengeId}
+    // Access: Server-only via Admin SDK.
+    //
+    // Collection: diff_scans/{scanId}
+    // Access: Server-only via Admin SDK.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidEnclaveKeys() {
+      return hasOnlyAllowedFields(['passkeyWrap', 'recoveryCodeWrap']) &&
+        hasRequiredFields(['passkeyWrap', 'recoveryCodeWrap']) &&
+        validStringLength('passkeyWrap', 1, 16383) &&
+        validStringLength('recoveryCodeWrap', 1, 16383);
+    }
+
+    function isValidReceipt(data, receiptId) {
+      return hasOnlyAllowedFields([
+          'moduleId', 'moduleName', 'sha256Id', 'sovereignId',
+          'ciphertext', 'iv', 'fieldKeys', 'verification',
+          'sealedAt', 'storage', 'attestation'
+        ]) &&
+        hasRequiredFields([
+          'moduleId', 'moduleName', 'sha256Id', 'sovereignId',
+          'ciphertext', 'iv', 'fieldKeys', 'verification',
+          'sealedAt', 'storage'
+        ]) &&
+        validStringLength('moduleId', 1, 128) &&
+        validStringLength('moduleName', 1, 256) &&
+        validStringLength('sha256Id', 1, 128) &&
+        data.sha256Id == receiptId &&
+        validStringLength('sovereignId', 1, 256) &&
+        validStringLength('ciphertext', 1, 65536) &&
+        validStringLength('iv', 1, 256) &&
+        isValidList(data.fieldKeys, 64) &&
+        data.verification is map &&
+        data.verification.keys().hasOnly(['status', 'source', 'detail', 'findings', 'checkedAt']) &&
+        validStringLength('sealedAt', 1, 64) &&
+        isValidDateString(data.sealedAt) &&
+        data.storage in ['FIRESTORE+LOCAL', 'LOCAL_ONLY'] &&
+        (!('attestation' in data) || (data.attestation is map && data.attestation.size() <= 16));
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
     match /{document=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      // Owner can read their own profile; admins can list/read for AccountExplorerView.
+      allow read: if isOwner(uid) || isAdmin();
+      // All writes (including admin, role, hasPasskey) are managed exclusively by Admin SDK.
+      allow write: if false;
+
+      // Zero-knowledge enclave keys: strictly owner-only (even admins are denied).
+      match /enclave/{docId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidEnclaveKeys();
+        allow update: if isOwner(uid) && isValidEnclaveKeys();
+        allow delete: if false;
+      }
+
+      // Sealed identity vector receipts: strictly owner-only (even admins are denied).
+      match /receipts/{receiptId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidReceipt(request.resource.data, receiptId);
+        allow update: if isOwner(uid) &&
+          isValidReceipt(request.resource.data, receiptId) &&
+          areImmutableFieldsUnchanged(['sha256Id', 'moduleId', 'sovereignId']);
+        allow delete: if false;
+      }
+
+      // WebAuthn passkey credentials: server-managed only via Admin SDK.
+      match /passkeyCredentials/{credentialId} {
+        allow read, write: if false;
+      }
+    }
+
+    // WebAuthn challenges: server-only via Admin SDK.
+    match /passkey_challenges/{challengeId} {
+      allow read, write: if false;
+    }
+
+    // Background DIFF scans: server-only via Admin SDK.
+    match /diff_scans/{scanId} {
+      allow read, write: if false;
     }
   }
 }
