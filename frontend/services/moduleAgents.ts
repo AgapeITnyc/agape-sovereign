@@ -371,7 +371,7 @@ async function verify(
         `Jurisdiction: ${v.jurisdiction}`,
         `Account type referenced: ${v.statute}`,
         ``,
-        `Under ${v.jurisdiction.includes('GDPR') ? 'GDPR Article 17 (Right to Erasure)' : 'the California Consumer Privacy Act as amended by the CPRA (§1798.105, Right to Delete)'},`,
+        `Under ${v.statute.includes('GDPR') || v.jurisdiction.includes('GDPR') ? 'GDPR Article 17 (Right to Erasure)' : 'the California Consumer Privacy Act as amended by the CPRA (§1798.105, Right to Delete)'},`,
         `I request that you delete all personal information you hold about me,`,
         `confirm deletion in writing, and instruct any service providers or`,
         `contractors to do the same. I am the data subject / consumer named in`,
@@ -387,10 +387,14 @@ async function verify(
           status: 'ARTEFACT_GENERATED',
           source: 'On-device document generation',
           detail: 'A real statutory erasure-request letter was generated for you to send. Nothing is submitted automatically — brokers require your own identity verification, and any service claiming otherwise is misleading you.',
-          findings: [{ label: 'Letter SHA-256', value: letterHash.slice(0, 32) + '…' }],
+          findings: [
+            { label: 'Target Broker', value: v.broker },
+            { label: 'Statutory Basis', value: v.statute },
+            { label: 'Letter SHA-256', value: letterHash.slice(0, 32) + '…' },
+          ],
           checkedAt: now(),
         },
-        artefact: { filename: `erasure-request-${v.broker.replace(/\\W+/g, '-').toLowerCase()}.txt`, text: letter },
+        artefact: { filename: `erasure-request-${v.broker.replace(/\W+/g, '-').toLowerCase()}.txt`, text: letter },
       };
     }
     case 'legal': {

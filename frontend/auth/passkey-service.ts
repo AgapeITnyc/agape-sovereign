@@ -25,6 +25,24 @@ import { startRegistration, startAuthentication } from '@simplewebauthn/browser'
 
 export type AuthMethod = 'PASSKEY' | 'GOOGLE' | 'ANON';
 
+export interface WebAuthnCapabilities {
+  supported: boolean;
+  platformAvailable: boolean;
+  conditionalGet: boolean;
+  nativeJsonApi: boolean;
+  signalApi: boolean;
+}
+
+interface ModernPublicKeyCredentialStatic {
+  getClientCapabilities?: () => Promise<Record<string, boolean>>;
+  parseRequestOptionsFromJSON?: (options: unknown) => PublicKeyCredentialRequestOptions;
+  signalUnknownCredential?: (opts: { rpId: string; credentialId: string }) => Promise<void>;
+}
+
+interface ModernAssertionCredential extends PublicKeyCredential {
+  toJSON?: () => Record<string, unknown>;
+}
+
 export interface PasskeyResult {
   userId: string;
   email: string;
@@ -182,15 +200,39 @@ export class PasskeyService {
 
     const options = await optionsRes.json();
     const optionsJSON = options.optionsJSON ?? options;
+    const pkStatic = (typeof window !== 'undefined' ? window.PublicKeyCredential : undefined) as
+      | (typeof PublicKeyCredential & ModernPublicKeyCredentialStatic)
+      | undefined;
 
-    let assertion;
+    let assertionPayload: Record<string, unknown>;
     try {
-      // startAuthentication supports both discoverable and credential-based flows
-      assertion = await startAuthentication({ optionsJSON });
+      // Prefer native WebAuthn JSON parsing & navigator.credentials.get() when available
+      if (
+        pkStatic &&
+        typeof pkStatic.parseRequestOptionsFromJSON === 'function' &&
+        typeof navigator?.credentials?.get === 'function'
+      ) {
+        const publicKey = pkStatic.parseRequestOptionsFromJSON(optionsJSON);
+        const credential = (await navigator.credentials.get({ publicKey })) as ModernAssertionCredential | null;
+        if (!credential) {
+          throw new Error(PASSKEY_ERRORS.CREATION_DISMISSED);
+        }
+        if (typeof credential.toJSON === 'function') {
+          assertionPayload = credential.toJSON();
+        } else {
+          // Fallback to SimpleWebAuthn serializer shape if .toJSON() is missing
+          assertionPayload = (await startAuthentication({ optionsJSON })) as unknown as Record<string, unknown>;
+        }
+      } else {
+        assertionPayload = (await startAuthentication({ optionsJSON })) as unknown as Record<string, unknown>;
+      }
     } catch (err: any) {
       // User dismissed the prompt — honest error
-      if (err?.name === 'NotAllowedError') {
+      if (err?.name === 'NotAllowedError' || err?.message === PASSKEY_ERRORS.CREATION_DISMISSED) {
         throw new Error(PASSKEY_ERRORS.CREATION_DISMISSED);
+      }
+      if (err?.name === 'AbortError') {
+        throw new Error('Passkey assertion was aborted. Please retry.');
       }
       // Device cannot complete the ceremony
       throw new Error(
@@ -201,11 +243,25 @@ export class PasskeyService {
     // Send the assertion back for verification
     const verifyRes = await postWithCsrf(
       '/verify-login',
-      { ...assertion, email: normalizedEmail },
+      { ...assertionPayload, email: normalizedEmail },
       normalizedEmail ? { 'X-Passkey-Email': normalizedEmail } : {},
     );
 
     if (!verifyRes.ok) {
+      if (
+        verifyRes.status === 404 &&
+        pkStatic &&
+        typeof pkStatic.signalUnknownCredential === 'function' &&
+        typeof optionsJSON?.rpId === 'string' &&
+        typeof assertionPayload?.id === 'string'
+      ) {
+        await pkStatic
+          .signalUnknownCredential({
+            rpId: optionsJSON.rpId,
+            credentialId: assertionPayload.id,
+          })
+          .catch(() => undefined);
+      }
       const errData = await verifyRes.json().catch(() => ({}));
       throw new Error(
         errData.error || PASSKEY_ERRORS.ASSERTION_FAILED
@@ -223,6 +279,7 @@ export class PasskeyService {
     return {
       userId: data.userId ?? data.uid,
       email: data.email ?? normalizedEmail,
+      credentialId: typeof assertionPayload?.id === 'string' ? assertionPayload.id : data.credentialId,
       token: data.token ?? data.customToken,
       credentialType,
     };
@@ -372,6 +429,55 @@ export class PasskeyService {
     }
     const data = await res.json();
     return Array.isArray(data.passkeys) ? data.passkeys : [];
+  }
+
+  /** Detects browser WebAuthn & Passkey capabilities safely. */
+  static async getCapabilities(): Promise<WebAuthnCapabilities> {
+    const supported =
+      typeof window !== 'undefined' &&
+      Boolean(window.PublicKeyCredential) &&
+      Boolean(navigator?.credentials?.get);
+    if (!supported) {
+      return {
+        supported: false,
+        platformAvailable: false,
+        conditionalGet: false,
+        nativeJsonApi: false,
+        signalApi: false,
+      };
+    }
+
+    const pkStatic = window.PublicKeyCredential as unknown as typeof PublicKeyCredential &
+      ModernPublicKeyCredentialStatic;
+    let platformAvailable = false;
+    let conditionalGet = false;
+
+    try {
+      if (typeof pkStatic.getClientCapabilities === 'function') {
+        const caps = await pkStatic.getClientCapabilities();
+        conditionalGet = caps.conditionalGet === true;
+        platformAvailable =
+          caps.userVerifyingPlatformAuthenticator === true ||
+          (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.().catch(() => false)) === true;
+      } else {
+        platformAvailable =
+          (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.().catch(() => false)) === true;
+        conditionalGet =
+          typeof PublicKeyCredential.isConditionalMediationAvailable === 'function'
+            ? await PublicKeyCredential.isConditionalMediationAvailable().catch(() => false)
+            : false;
+      }
+    } catch {
+      platformAvailable = false;
+    }
+
+    return {
+      supported,
+      platformAvailable,
+      conditionalGet,
+      nativeJsonApi: typeof pkStatic.parseRequestOptionsFromJSON === 'function',
+      signalApi: typeof pkStatic.signalUnknownCredential === 'function',
+    };
   }
 
   /** Revokes a registered passkey by credentialId for the authenticated user. */
